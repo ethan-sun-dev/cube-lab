@@ -71,38 +71,42 @@ const tileGeo = new THREE.ExtrudeGeometry(shape, {
 });
 const tiles = Object.fromEntries(Object.entries(colors).map(([name, color]) =>
   [name, new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 0.48, clearcoatRoughness: 0.24 })]));
-const accentTiles = Object.fromEntries(Object.entries(tiles).map(([name, tile]) => [name, tile.clone()]));
-const outlineGeo = new THREE.BufferGeometry().setFromPoints(shape.getPoints(12).map(p => v3(p.x, p.y, 0.036)));
-const outlineMat = new THREE.LineBasicMaterial({ color: 0xffcf87, toneMapped: false });
-const litBody = bodyMat.clone();
-litBody.emissive.setHex(0x775224);
-litBody.emissiveIntensity = 0.52;
-const cubies = [], edgeOutlines = [], guidePoints = [];
+// 浅金线沿两张真实贴纸的外沿走，背面的线仍由深度缓冲遮挡。
+const stickerRim = new THREE.Curve();
+stickerRim.getPoint = (t, target = v3()) => {
+  const p = shape.getPointAt(t);
+  return target.set(p.x * 1.028, p.y * 1.028, 0.03);
+};
+const edgeRim = new THREE.TubeGeometry(stickerRim, 120, 0.007, 8, true);
+const groupRim = new THREE.TubeGeometry(stickerRim, 120, 0.017, 8, true);
+const gold = new THREE.MeshBasicMaterial({ color: 0xffca64, toneMapped: false });
+const brightTiles = Object.fromEntries(Object.entries(tiles).map(([face, material]) => {
+  const bright = material.clone();
+  bright.emissive.copy(material.color);
+  bright.emissiveIntensity = 0.7;
+  return [face, bright];
+}));
+const cubies = [];
 for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
   if (!x && !y && !z) continue;
   const home = v3(x, y, z), node = new THREE.Group();
   const body = new THREE.Mesh(bodyGeo, bodyMat);
   body.castShadow = true;
   node.add(body);
+  const stickers = [];
   for (const [face, normal] of faces) {
     if (home.dot(normal) !== 1) continue;
-    const tile = new THREE.Mesh(tileGeo, x === 0 && y === 1 && z === 1 ? accentTiles[face] : tiles[face]);
+    const tile = new THREE.Mesh(tileGeo, tiles[face]);
     tile.position.copy(normal).multiplyScalar(0.49);
     tile.quaternion.setFromUnitVectors(front, normal);
     node.add(tile);
-    if (x === 0 && y === 1 && z === 1) {
-      const line = new THREE.LineLoop(outlineGeo, outlineMat);
-      tile.add(line);
-      edgeOutlines.push(line);
-    }
+    const outline = new THREE.Mesh(edgeRim, gold);
+    tile.add(outline);
+    stickers.push({ tile, face, outline });
   }
-  guidePoints.push(home.clone(), home.clone().multiplyScalar(2.08));
-  cubies.push({ home, node, body, stickers: Math.abs(x) + Math.abs(y) + Math.abs(z) });
+  cubies.push({ home, node, stickers, whiteGreen: x === 0 && y === 1 && z === 1 });
   scene.add(node);
 }
-const guides = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(guidePoints),
-  new THREE.LineBasicMaterial({ color: 0xf2c88e, transparent: true, depthWrite: false }));
-scene.add(guides);
 const homes = cubies.map(c => c.home);
 const first = statesAfter(homes, SEQ);
 const second = statesAfter(homes, SEQ, first.at(-1));
@@ -134,11 +138,32 @@ function placeCamera(t, expansion) {
   const f = framing;
   let az = 0.535, el = 0.44, d = mix(f.distance, f.expanded, expansion);
   const focus = v3();
+  // 竖版公式段在左侧为底面、顶面记号留白，进出两遍演示时平滑换机位。
+  const inset = tall ? smooth((t - T.challenge) / (T.first - T.challenge)) *
+    (1 - smooth((t - T.restored) / (T.shorter - T.restored))) : 0;
+  const screenX = f.x + inset * 0.025;
+  d += 0.6 * inset;
   if (t < cue.expand) d += (1 - smooth(t / cue.expand)) * 1.65;
   if (t >= cue.orbit && t < T.notation) {
     // 绕到左后侧，回到标准方位；主角始终保持同一世界坐标。
     az -= 2 * Math.PI * smooth((t - cue.orbit) / (T.notation - cue.orbit));
   }
+  // 历史段慢慢绕向标准机位；另一局面的短弧在两次硬切处回到同一角度。
+  const history = clamp((t - T.winter) / (T.other - T.winter));
+  let zoom = 1;
+  if (t >= T.winter && t < T.other) {
+    az -= 0.32 * (1 - history);
+    zoom += 0.105 * history;
+  } else if (t >= T.other && t < T.return) {
+    const p = (t - T.other) / (T.return - T.other);
+    az += 0.09 * Math.sin(Math.PI * p) ** 2;
+    zoom += 0.105 + 0.035 * Math.sin(Math.PI * p) ** 2;
+  } else if (t >= T.return) {
+    zoom += 0.105 * (1 - smooth((t - T.return) / (T.question - T.return)));
+  }
+  // 缓推围绕画面中的主角，只放大摄影机画面，字幕和最短步数标记留在原位。
+  canvas.style.transformOrigin = `${f.x * 100}% ${f.y * 100}%`;
+  canvas.style.transform = zoom === 1 ? "none" : `scale(${zoom})`;
   let close = 0;
   if (t >= T.challenge && t < T.first) close = 0.6 * Math.sin(Math.PI * (t - T.challenge) / (T.first - T.challenge)) ** 2;
   if (t >= cue.compareRestored && t < T.shorter) close = 0.26 * smooth((t - cue.compareRestored) / (T.shorter - cue.compareRestored));
@@ -149,7 +174,7 @@ function placeCamera(t, expansion) {
   camera.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
     .multiplyScalar(d).add(focus);
   camera.lookAt(focus);
-  camera.setViewOffset(W, H, W * (0.5 - f.x), H * (0.5 - f.y), W, H);
+  camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - f.y), W, H);
   camera.updateMatrixWorld();
 }
 const screen = point => {
@@ -165,7 +190,7 @@ const markers = faces.filter(([f]) => "UFR".includes(f)).map(([face, normal]) =>
   faceMarks.append(marker);
   return { marker, normal };
 });
-function path(points, head = 16) {
+function path(points, head = 24) {
   const last = points.at(-1), dir = last.clone().sub(points.at(-2)).normalize();
   const tip = last.clone().addScaledVector(dir, -head), wing = new THREE.Vector2(-dir.y, dir.x).multiplyScalar(head * 0.64);
   const fmt = p => p.x.toFixed(2) + " " + p.y.toFixed(2);
@@ -181,12 +206,21 @@ function turnGuide(move, progress) {
     const dir = radial.clone().applyAxisAngle(axis, (j / 24 - 0.5) * 1.15 * Math.sign(move.angle));
     const local = dir.clone().applyAxisAngle(axis, -progress * move.angle);
     const extent = Math.max(Math.abs(local.x), Math.abs(local.y), Math.abs(local.z));
-    const clearance = 1.54 / extent;
+    const clearance = 1.65 / extent;
     radius = Math.max(radius, clearance);
     directions.push({ dir, clearance });
   }
-  return directions.map(({ dir, clearance }) => screen(center.clone().addScaledVector(dir, mix(clearance, radius, 0.48))));
+  const origin = screen(v3());
+  return directions.map(({ dir, clearance }, i) => {
+    const point = screen(center.clone().addScaledVector(dir, mix(clearance, radius, 0.5)));
+    // 提示浮在侧面环带上，箭头前端稍向外张开，与转层棱线分开。
+    return point.clone().addScaledVector(point.clone().sub(origin).normalize(), mix(8, 35, i / 24));
+  });
 }
+// 两遍演示锁机位，每个面的记号整手固定在该层扫过的轮廓外，竖版另排。
+const badgeAnchors = tall
+  ? { U: [155, 1002], D: [170, 1222], F: [545, 697], B: [775, 667], L: [235, 712], R: [595, 687] }
+  : { U: [1795, 540], D: [1620, 1015], F: [1330, 130], B: [1870, 530], L: [820, 710], R: [1435, 115] };
 function drawLabels(t, action) {
   const notation = t >= T.notation && t < T.challenge;
   faceMarks.style.display = notation ? "" : "none";
@@ -200,23 +234,8 @@ function drawLabels(t, action) {
   if (play || (notation && action.seq !== SEQ)) {
     const move = action.seq[action.i], points = turnGuide(move, action.p);
     d = path(points);
-    const outside = (p, adjacent) => p.clone().addScaledVector(p.clone().sub(adjacent).normalize(), 33);
-    let badge = outside(points[0], points[1]);
-    if (tall) {
-      // 优先把记号贴在弧的端点。两端都进平台遮罩时，取离安全区最近的一端。
-      const inside = p => new THREE.Vector2(
-        THREE.MathUtils.clamp(p.x, 150, p.y + 22 > 840 ? 751 : 858),
-        THREE.MathUtils.clamp(p.y, 314, 1224));
-      const tip = outside(points.at(-1), points.at(-2));
-      if (tip.distanceTo(inside(tip)) < badge.distanceTo(inside(badge))) badge = tip;
-      const safe = inside(badge);
-      if (safe.distanceTo(badge) > 30) {
-        const anchor = badge.distanceTo(tip) < 1 ? points.at(-1) : points[0];
-        d += ` M${anchor.x} ${anchor.y} L${safe.x} ${safe.y}`;
-      }
-      badge = safe;
-    }
-    symbol.setAttribute("transform", `translate(${badge.x} ${badge.y})`);
+    const [x, y] = badgeAnchors[move.name[0]];
+    symbol.setAttribute("transform", `translate(${x} ${y})`);
     symbol.querySelector("text").textContent = move.name;
   } else if (t >= cue.compareFlipped && t < T.shorter) {
     // 静止的两个端点；沿同一棱位从白贴纸指向绿贴纸，匹配切换时方向交换。
@@ -231,20 +250,25 @@ function renderAt(t) {
   const a = actionAt(t);
   const expand = smooth((t - cue.expand) / 2.3) * (1 - smooth((t - cue.reassemble) / (T.notation - cue.reassemble)));
   const group = t >= cue.counts && t < T.reveal ? Math.floor(3 * (t - cue.counts) / (T.reveal - cue.counts)) : -1;
+  const locateEdge = (t >= T.reveal && t < T.notation) ||
+    (t >= T.restored && t < T.winter) || t >= cue.firstProof;
+  for (const [face, material] of Object.entries(tiles)) {
+    material.color.setHex(colors[face]).multiplyScalar(group >= 0 ? 0.38 : locateEdge ? 0.68 : 1);
+  }
   for (const [k, c] of cubies.entries()) {
     const pose = poseAt(a.keys, a.seq, a.i, a.p, k);
     c.node.position.copy(pose.pos).multiplyScalar(1 + 1.08 * expand);
     c.node.quaternion.copy(pose.quat);
-    c.body.material = group >= 0 && c.stickers === 3 - group ? litBody : bodyMat;
+    const selected = group >= 0 && c.stickers.length === 3 - group;
+    const edge = c.whiteGreen && locateEdge;
+    for (const { tile, face, outline } of c.stickers) {
+      tile.material = selected || edge ? brightTiles[face] : tiles[face];
+      outline.visible = selected || edge;
+      outline.geometry = selected ? groupRim : edgeRim;
+    }
   }
-  const locateEdge = (t >= T.reveal && t < T.notation) ||
-    (t >= T.restored && t < T.winter) || t >= cue.firstProof;
-  for (const line of edgeOutlines) line.visible = locateEdge;
-  for (const [face, material] of Object.entries(tiles)) {
-    material.color.setHex(colors[face]).multiplyScalar(locateEdge ? 0.68 : 1);
-  }
-  guides.material.opacity = 0.42 * expand;
-  guides.visible = expand > 0;
+  scene.fog.density = mix(0.039, 0.014, expand);
+  key.shadow.intensity = 1 - expand;
   floor.position.y = -1.58 - 1.10 * expand;
   placeCamera(t, expand);
   updateCopy(t, a.i, a.seq.length === 1 ? a.seq[0] : null, group);

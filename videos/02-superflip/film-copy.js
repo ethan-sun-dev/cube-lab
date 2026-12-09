@@ -16,7 +16,7 @@ const tokens = SEQ.map(({ name }) => {
 
 export const groupCounts = [
   [8, tr("个角块 · 每块 3 张贴纸", "corners · 3 stickers each")],
-  [12, tr("条棱 · 每条 2 张贴纸", "edges · 2 stickers each")],
+  [12, tr("条棱翻面 · 每条 2 张贴纸", "flipped edges · 2 stickers each")],
   [6, tr("个中心 · 每个 1 张贴纸", "centers · 1 sticker each")],
 ];
 const rows = groupCounts.map(([count, caption]) => {
@@ -68,7 +68,7 @@ export function updateCopy(t, index, example, group) {
   if (showFormula) return score(t, index);
   if (group >= 0) {
     rows.forEach((row, i) => row.className = i === group ? "current" : "");
-    return title(diagram, tr("26 块", "26 pieces"));
+    return title(tr("示意 · 每块都在原位", "Diagram · Every piece in its home slot"), tr("26 块", "26 pieces"));
   }
   if (t < T.reveal) return title(t >= cue.expand ? diagram : "", tr("超级翻转", "Superflip"),
     t < cue.questionIn ? "" : tr("每块都在原位。\n你看出哪里变了吗？", "Every piece is in its home slot.\nCan you spot what changed?"));

@@ -38,8 +38,8 @@ html, body { overflow: hidden; background: #080e16; }
 .play #algorithm { order: -1; }
 .play #caption { font-size: 44px; min-height: 1.5em; }
 #ink, #arrow { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-#ink { stroke: #14212b; stroke-width: 13; }
-#arrow { stroke: #ffe09a; stroke-width: 6; }
+#ink { stroke: #14212b; stroke-width: 17; }
+#arrow { stroke: #ffe09a; stroke-width: 9; }
 #overlay text { font: bold 30px Menlo, monospace; fill: #13212c; text-anchor: middle; dominant-baseline: central; }
 #symbol rect { fill: #ffdc98; stroke: #14212b; stroke-width: 3; }
 #faces rect { fill: #111d28; stroke: #eee7d6; stroke-width: 1.5; }
