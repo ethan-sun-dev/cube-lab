@@ -78,8 +78,9 @@
       <div id="fade" class="hud" data-layout-allow-occlusion style="top: 0; height: 1920px; background: #05060a"></div>
       <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="77" data-track-index="3" data-volume="1"></audio>
     </div>
-    <script type="module" src="film.js"></script>
-    <script>
+    <script type="module">
+      import film from "./film-data.json" with { type: "json" };
+
       window.__timelines = window.__timelines || {};
       (() => {
         const tl = gsap.timeline({ paused: true });
@@ -88,12 +89,19 @@
           tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, a);
           if (b) tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power2.in", immediateRender: false }, b);
         };
-        const counter = (id, at, dur) => { const n = document.getElementById(id), o = { v: 0 }; tl.to(o, { v: 20, duration: dur, ease: "none", onUpdate: () => { n.textContent = Math.min(20, Math.floor(o.v + 0.5)); } }, at); };
+        const { T, moves, SCRAMBLE_STEP, SOLVE_STEP } = film;
+        const counter = (id, at, step) => {
+          const n = document.getElementById(id), o = { v: 0 };
+          tl.to(o, {
+            v: moves, duration: moves * step, ease: "none",
+            onUpdate: () => { n.textContent = Math.min(moves, Math.floor(o.v + 0.5)); },
+          }, at);
+        };
 
         // 片名
         show("#title", 1.2, 5.8);
-        // 拧乱：计数和 film.js 的 SCRAMBLE_STEP 同步（6.5 秒起，每步 0.25 秒）
-        show("#mix", 6.3, 12.2); counter("mix-n", 6.5, 5);
+        // 拧乱
+        show("#mix", 6.3, 12.2); counter("mix-n", T.scramble, SCRAMBLE_STEP);
         show("#cap1", 8.0, 11.6);
         show("#cap2", 12.6, 15.4); // 比横版晚 0.2 秒：竖版里它和“把它拧乱”在同一个位置，等那一块退干净再出
         // 上面那片暗一直在（字压在地面那道光上会看不清）；星盘这段调淡一些，让远处的光点从数字后面透出来
@@ -117,8 +125,8 @@
         show("#cap7", 46.8, 49.9); show("#cap8", 50.3, 53.2);
         // 俯冲回去
         show("#cap9", 54.4, 57.6);
-        // 还原：计数和 SOLVE_STEP 同步（58.5 秒起，每步 0.5 秒）
-        show("#step", 58.5, 70.0); counter("step-n", 58.5, 10);
+        // 还原
+        show("#step", T.solve, 70.0); counter("step-n", T.solve, SOLVE_STEP);
         // 结尾：“上帝之数”留到最后，然后整个画面暗下去。片尾是另外的文件：compositions/end-vertical.html
         show("#god", 70.5);
         tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.inOut", immediateRender: false }, 75.8);
@@ -126,5 +134,6 @@
         window.__timelines["vertical-en"] = tl;
       })();
     </script>
+    <script type="module" src="film.js"></script>
   </body>
 </html>

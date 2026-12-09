@@ -7,19 +7,18 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { MOVES, parse, statesAfter, poseAt } from "./cube.js";
+import { MOVES, statesAfter, poseAt } from "./cube.js";
+import film from "./film-data.json" with { type: "json" };
+import { SEQ } from "./film-sequence.js";
 
 const canvas = document.getElementById("stage");
 const W = canvas.width, H = canvas.height, TALL = H > W;
 const SHOT = canvas.dataset.shot || (TALL ? "v" : "h"); // h 横版正片｜v 竖版正片｜end-h 横版片尾｜end-v 竖版片尾
 const IS_END = SHOT.startsWith("end");
-// 时间表（秒）。字幕和声音读同一张表：window.FILM。
-export const T = { scramble: 6.5, galaxy: 13, rings: 38, dive: 54, solve: 58.5, done: 68.5, total: 77 };
+export const { T } = film;
+const { SCRAMBLE_STEP, SOLVE_STEP } = film;
+window.FILM = film;
 const END_AT = T.total; // 片尾里的魔方接着正片最后一帧的角度往下转
-const SUPERFLIP = "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2"; // 20 步；再做一遍就还原（超级翻转自己是自己的逆）
-const SEQ = parse(SUPERFLIP);
-const SCRAMBLE_STEP = 0.25, SOLVE_STEP = 0.5;
-window.FILM = { T, moves: SEQ.length, SCRAMBLE_STEP, SOLVE_STEP };
 
 const COLORS = { U: 0xdcdcd8, D: 0xffd21a, F: 0x00b75a, B: 0x1456ff, R: 0xf2202e, L: 0xff7a0f };
 const BG = 0x05060a;

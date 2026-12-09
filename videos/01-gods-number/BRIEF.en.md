@@ -18,7 +18,7 @@ U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2
 
 It is its own inverse: do it once and every piece returns to its place but all 12 edges are flipped; do it again and the cube is solved. That's why scrambling and solving in the film use the same 20 moves. It was proved in 1995 that the superflip needs at least 20 moves, so counting up to 20 at the end isn't padding.
 
-`npm run verify` checks this in code (six checks). Every frame of the cube on screen is computed from the same `cube.js`.
+`npm run verify` checks the superflip result, all six face-turn directions, and the inverse sequence. Every frame of the cube on screen is computed from the same `cube.js`.
 
 ## Storyboard (no narration; captions + music + sound effects)
 
@@ -56,8 +56,9 @@ The 8-second end card is a separate file: sources → "Every frame, note and sou
 
 - `cube.js`: move notation → position and orientation of every cubie at any moment. Depends only on three's math classes; runs in the browser and in node.
 - `film.js`: scene, lighting, camera, layout of the thousands of small cubes. Shared by all six entries; the canvas's `data-shot` (`h`, `v`, `end-h`, `end-v`) picks the shot list.
-- `tools/sound.py`: music and effects synthesized with numpy at 120 BPM, every move on the beat. Its timings are the same numbers as `T`, `SCRAMBLE_STEP` and `SOLVE_STEP` in `film.js`; change both together.
-- `tools/verify.mjs`: self-check of the 20 moves.
+- `film-data.json` stores the superflip sequence, section boundaries, move count, and move durations for the picture, counters, sound, and self-check. `film-sequence.js` parses the moves used in the picture and self-check.
+- `tools/sound.py` synthesizes music and effects with numpy at 120 BPM, with every move on the beat.
+- `tools/verify.mjs` verifies the film's moves and cube states.
 - `tools/stage.sh`: `check` and `snapshot` only see `index.html`; to check an entry in `compositions/`, this copies the project to a temp folder with that file as `index.html`.
 - `SOURCES.md` / `SOURCES.en.md`: sources for every claim, things not to say, simplifications on screen.
 

@@ -37,8 +37,8 @@ Drafts whose direction was rejected go to `work/NN-short-name/drafts/vN-short-na
 
 ## Starting a new episode
 
-- Copy `cube.js`, `tools/verify.mjs`, `tools/stage.sh`, `assets/vendor/three/`, `package.json`, `hyperframes.json`, `meta.json`, `AGENTS.md` and `AGENTS.en.md` from `videos/01-gods-number/`. Change the name in `package.json`, update `meta.json`, and adapt both project guides. `stage.sh` is also in this skill's `scripts/`.
-- Update the sequence in `tools/verify.mjs`, the render scripts in `package.json` and their `-o` output filenames for the new episode.
+- Copy `cube.js`, `film-data.json`, `film-sequence.js`, `tools/verify.mjs`, `tools/stage.sh`, `assets/vendor/three/`, `package.json`, `hyperframes.json`, `meta.json`, `AGENTS.md` and `AGENTS.en.md` from `videos/01-gods-number/`. Change the name in `package.json`, update `meta.json`, and adapt both project guides. `stage.sh` is also in this skill's `scripts/`.
+- Set the new episode's sequence, move count, and timeline in `film-data.json`, and adapt `tools/verify.mjs` to the expected results of the new sequence. Update the render scripts in `package.json` and their `-o` output filenames.
 - Each episode is a self-contained project; episodes never reference each other's files. When `cube.js` improves, copy it into each episode and run `npm run verify` in each.
 
 ## Known HyperFrames pitfalls (tested on 0.10.18)
