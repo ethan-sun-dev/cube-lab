@@ -6,7 +6,7 @@ Three titles in three different styles, each paired with a cover. Code captures 
 
 | Option | Style | Chinese title | English title | Why | Cover |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Curiosity | 每块都在原位，为什么还没还原？ | Every piece is home. So why isn't it solved? | It opens with a picture that looks contradictory, and viewers click to get the answer. | The exploded cube with gold outlines on the twelve flipped edges. Headline: 「全在原位 却没还原」 |
+| 1 | Curiosity | 超级翻转：每块都在原位，为什么还没还原？ | Superflip: Every piece is home. So why isn't it solved? | It opens with a picture that looks contradictory, and viewers click to get the answer. | The exploded cube with gold outlines on the twelve flipped edges. Headline: 「全在原位 却没还原」 |
 | 2 | Counterintuitive | 同一串 20 步，拧两遍就还原 | Run these 20 moves twice and you're back to solved | Repeating the moves that mixed the cube should not solve it, yet it does, and viewers can try it themselves. | The cube mid-turn with the arrow and the 20-move sequence. Headline: 「拧两遍 就还原」 |
 | 3 | Numbers | 12 条棱原地翻面，最少 20 步才能还原 | 12 edges flipped in place: 20 moves minimum to solve | Two concrete numbers pin the result down, and anyone searching for "cube 20 moves" sees the topic at once. | A close-up of the white–green edge. Headline: 「最少 20 步」 |
 
