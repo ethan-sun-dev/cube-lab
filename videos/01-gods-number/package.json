@@ -1,0 +1,21 @@
+{
+  "name": "cube-lab-01-gods-number",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sound": "python3 tools/sound.py",
+    "verify": "node tools/verify.mjs",
+    "dev": "npx --yes hyperframes@0.10.18 preview",
+    "check": "npx --yes hyperframes@0.10.18 check",
+    "render": "npm run render:h",
+    "render:h": "npx --yes hyperframes@0.10.18 render --quality looks --crf 20 -o out/cube-h.mp4",
+    "render:v": "npx --yes hyperframes@0.10.18 render -c compositions/vertical.html --quality looks --crf 20 -o out/cube-v.mp4",
+    "render:v-en": "npx --yes hyperframes@0.10.18 render -c compositions/vertical-en.html --quality looks --crf 20 -o out/cube-v-en.mp4",
+    "render:end-h": "npx --yes hyperframes@0.10.18 render -c compositions/end.html --quality looks --crf 20 -o out/cube-end-h.mp4",
+    "render:end-v": "npx --yes hyperframes@0.10.18 render -c compositions/end-vertical.html --quality looks --crf 20 -o out/cube-end-v.mp4",
+    "render:end-v-en": "npx --yes hyperframes@0.10.18 render -c compositions/end-vertical-en.html --quality looks --crf 20 -o out/cube-end-v-en.mp4"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

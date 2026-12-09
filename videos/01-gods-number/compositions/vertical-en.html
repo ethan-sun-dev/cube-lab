@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- 英文竖版正片（1080×1920，77 秒）：vertical.html 的英文版，画面、时间点、声音都一样，只换了字和字号。
+     片名 RUBIK'S CUBE（只用这个词指称魔方，画面上不放任何官方标志）。
+     原说明：竖版正片（1080×1920，77 秒）。画面和 index.html 是同一个 3D 场景（film.js），镜头和字的摆法为竖屏重排。
+     渲染（在视频目录下）：npx --yes hyperframes@0.10.18 render -c compositions/vertical-en.html -o out/cube-v-en.mp4
+     这个文件里的路径（film.js、assets/…）都从视频目录算起：HyperFrames 渲染时就是这么读的，直接双击打开看不到画面。
+     手机平台的界面会盖住画面的上、下和右下角。check 用的安全区（TikTok、Reels、Shorts 取交集）是：
+     字落在 y 288–1248 之间、右边不超过 x 888。所以字都排在上面一条（300–700），魔方在它下面。 -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/vendor/three/build/three.module.js", "three/addons/": "./assets/vendor/three/addons/" } }
+    </script>
+    <style>
+      @font-face { font-family: "CB Song"; font-weight: 900; src: local("STSongti-SC-Black"), local("Songti SC Black"); }
+      @font-face { font-family: "CB Hei"; font-weight: 600; src: local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("STHeitiSC-Medium"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #05060a; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      /* 字都居中、叠在上面一条；带字距的行用 text-indent 补回半个字距，才是真的居中 */
+      .hud { position: absolute; left: 0; width: 1080px; text-align: center; color: #ffffff; white-space: nowrap; opacity: 0; }
+      .lab { font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: 0.12em; text-indent: 0.12em; color: #aab4d4; }
+      .num { margin-top: 20px; font-family: "Archivo Black"; font-size: 200px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+      .num b { display: inline-block; min-width: 2ch; text-align: right; font-weight: 400; } /* 一位数、两位数占一样宽，数到 10 时不会左右跳 */
+      .num span { font-size: 80px; color: #aab4d4; }
+      /* 上面一条（300–700）是字的位置，后面压着一片暗（#shade）；魔方从 780 往下 */
+      #mix, #step, #god, #count, #ring { top: 300px; }
+      #title { top: 338px; }
+      #title .a0 { font-family: "Archivo Black"; font-size: 104px; line-height: 1; letter-spacing: 0.06em; text-indent: 0.06em; }
+      #title .a { margin-top: 10px; font-family: "Archivo Black"; font-size: 176px; line-height: 0.9; letter-spacing: 0.02em; text-indent: 0.02em; }
+      #title .b { margin-top: 24px; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: 0.08em; text-indent: 0.08em; color: #aab4d4; }
+      #title .b b { font-family: "Archivo Black"; font-weight: 400; font-size: 80px; color: #ffffff; letter-spacing: 0; }
+      #count .n { display: inline-block; text-align: right; font-family: "Archivo Black"; font-size: 110px; line-height: 1.01; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+      #count .n .w { height: 0; overflow: hidden; visibility: hidden; } /* 撑住最宽那一行的宽度，数字滚动时整块不左右晃 */
+      #count .n i { font-style: normal; visibility: hidden; }
+      #count .l { margin-top: 16px; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 48px; line-height: 1; letter-spacing: 0.08em; text-indent: 0.08em; color: #c9d0e6; }
+      #ring .n { margin-top: 10px; font-family: "Archivo Black"; font-size: 200px; line-height: 0.9; }
+      #ring .l { margin-top: 20px; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 50px; line-height: 1.2; letter-spacing: 0.06em; text-indent: 0.06em; color: #aab4d4; }
+      #ring .s { margin-top: 94px; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: 0.06em; text-indent: 0.06em; color: #8a94b4; } /* 中间空出的一行给 cap7、cap8 */
+      #god .b { margin-top: 30px; font-family: "Archivo Black"; font-size: 82px; line-height: 1; }
+      #god .c { margin-top: 34px; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 40px; line-height: 1.3; letter-spacing: 0.06em; text-indent: 0.06em; color: #aab4d4; }
+      .cap, .capt, .capr, .caps { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Inter", "CB Hei"; font-weight: 600; letter-spacing: 0.04em; text-indent: 0.04em; color: #ffffff; white-space: nowrap; opacity: 0;
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9); }
+      .cap { bottom: 672px; font-size: 48px; line-height: 1.3; }   /* 星盘：字幕在安全区下沿（1248 以上），后面压一条暗带（#band） */
+      .capt { top: 420px; font-size: 52px; line-height: 1.32; }    /* 上面没有别的字时，字幕放在上面一条 */
+      .capr { top: 588px; font-size: 48px; line-height: 1.3; }     /* 圆环：字幕接在“20 圈之内”下面 */
+      .caps { top: 580px; font-size: 40px; line-height: 1.2; color: #d5daea; } /* 计数下面的一行小注 */
+      #cap9 { font-size: 52px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="vertical-en" data-start="0" data-duration="77" data-width="1080" data-height="1920">
+      <canvas id="stage" width="1080" height="1920" data-shot="v" data-layout-allow-overflow></canvas>
+      <div id="shade" style="position: absolute; left: 0; top: 0; width: 1080px; height: 800px; background: linear-gradient(rgba(5, 6, 10, 0.985), rgba(5, 6, 10, 0.97) 87%, rgba(5, 6, 10, 0))"></div>
+      <div id="band" class="hud" style="top: 1030px; height: 300px; background: linear-gradient(rgba(5, 6, 10, 0), rgba(5, 6, 10, 0.86) 30%, rgba(5, 6, 10, 0.86) 68%, rgba(5, 6, 10, 0))"></div>
+      <div id="title" class="hud" data-layout-allow-occlusion><div class="a0">RUBIK'S</div><div class="a">CUBE</div><div class="b">at most <b>20</b> moves</div></div>
+      <div id="mix" class="hud" data-layout-allow-occlusion><div class="lab">SCRAMBLE IT</div><div class="num"><b id="mix-n">0</b><span> / 20</span></div></div>
+      <div id="count" class="hud" data-layout-allow-occlusion>
+        <div class="n"><div class="w">43,252,003,</div><div id="count-1">&nbsp;</div><div id="count-2">&nbsp;</div><div><span id="count-3">0</span><i>,</i></div></div>
+        <div class="l">possible states</div>
+      </div>
+      <div id="ring" class="hud" data-layout-allow-occlusion><div class="n">20</div><div class="l">rings hold every state</div><div class="s">Illustration: counts not to scale</div></div>
+      <div id="step" class="hud" data-layout-allow-occlusion><div class="lab">SOLVE</div><div class="num"><b id="step-n">0</b><span> / 20</span></div></div>
+      <div id="god" class="hud" data-layout-allow-occlusion><div class="lab">People call this 20</div><div class="b">God's Number</div><div class="c">No matter the scramble,<br />20 moves or fewer solves it</div></div>
+      <div id="cap1" class="caps" data-layout-allow-occlusion>A 90° or 180° turn = one move</div>
+      <div id="cap2" class="capt" data-layout-allow-occlusion>This is just one<br />of its states</div>
+      <div id="cap3" class="cap" data-layout-allow-occlusion>about 43 quintillion</div>
+      <div id="cap4" class="cap" data-layout-allow-occlusion>At one per second:<br />1.37 trillion years</div>
+      <div id="cap5" class="cap" data-layout-allow-occlusion>about 100× the age<br />of the universe</div>
+      <div id="cap6" class="capt" data-layout-allow-occlusion>1 move away: ring 1<br />2 moves away: ring 2</div>
+      <div id="cap7" class="capr" data-layout-allow-occlusion>Almost none need all 20</div>
+      <div id="cap8" class="capr" data-layout-allow-occlusion>The solved cube: ring 20</div>
+      <div id="cap9" class="capt" data-layout-allow-occlusion>Proved only in 2010</div>
+      <div id="fade" class="hud" data-layout-allow-occlusion style="top: 0; height: 1920px; background: #05060a"></div>
+      <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="77" data-track-index="3" data-volume="1"></audio>
+    </div>
+    <script type="module" src="film.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        // 淡入、停留、淡出；不给 b 就一直留到最后。时间和横版（index.html）是同一套，声音也是同一条
+        const show = (sel, a, b) => {
+          tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, a);
+          if (b) tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power2.in", immediateRender: false }, b);
+        };
+        const counter = (id, at, dur) => { const n = document.getElementById(id), o = { v: 0 }; tl.to(o, { v: 20, duration: dur, ease: "none", onUpdate: () => { n.textContent = Math.min(20, Math.floor(o.v + 0.5)); } }, at); };
+
+        // 片名
+        show("#title", 1.2, 5.8);
+        // 拧乱：计数和 film.js 的 SCRAMBLE_STEP 同步（6.5 秒起，每步 0.25 秒）
+        show("#mix", 6.3, 12.2); counter("mix-n", 6.5, 5);
+        show("#cap1", 8.0, 11.6);
+        show("#cap2", 12.6, 15.4); // 比横版晚 0.2 秒：竖版里它和“把它拧乱”在同一个位置，等那一块退干净再出
+        // 上面那片暗一直在（字压在地面那道光上会看不清）；星盘这段调淡一些，让远处的光点从数字后面透出来
+        tl.to("#shade", { opacity: 0.72, duration: 1.2, ease: "power1.inOut" }, 15.4);
+        tl.to("#shade", { opacity: 1, duration: 1.2, ease: "power1.inOut" }, 36.4);
+        // 状态总数：21 位数一行放不下，从右往左每两组（6 位）折一行，数字往上长
+        show("#count", 16, 36.5);
+        const N = 43252003274489856000n, rows = [1, 2, 3].map((k) => document.getElementById("count-" + k)), o = { p: 0 };
+        tl.to(o, { p: 1, duration: 6, ease: "power2.inOut", onUpdate: () => {
+          const g = ((N * BigInt(Math.round(Math.pow(o.p, 4) * 1e9))) / 1000000000n).toLocaleString("en-US").split(",");
+          const top = g.slice(0, -4), mid = g.slice(-4, -2);
+          rows[0].textContent = top.length ? top.join(",") + "," : " ";
+          rows[1].textContent = mid.length ? mid.join(",") + "," : " ";
+          rows[2].textContent = g.slice(-2).join(",");
+        } }, 16.5);
+        show("#band", 22.8, 36.9);
+        show("#cap3", 23.0, 27.2); show("#cap4", 27.8, 32.2); show("#cap5", 32.6, 36.5);
+        // 20 个圆环
+        show("#cap6", 39.2, 44.0);
+        show("#ring", 46, 53.2);
+        show("#cap7", 46.8, 49.9); show("#cap8", 50.3, 53.2);
+        // 俯冲回去
+        show("#cap9", 54.4, 57.6);
+        // 还原：计数和 SOLVE_STEP 同步（58.5 秒起，每步 0.5 秒）
+        show("#step", 58.5, 70.0); counter("step-n", 58.5, 10);
+        // 结尾：“上帝之数”留到最后，然后整个画面暗下去。片尾是另外的文件：compositions/end-vertical.html
+        show("#god", 70.5);
+        tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.inOut", immediateRender: false }, 75.8);
+        tl.to({}, { duration: 0.01 }, 76.98);
+        window.__timelines["vertical-en"] = tl;
+      })();
+    </script>
+  </body>
+</html>

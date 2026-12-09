@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- 横版片尾（1920×1080，8 秒），和正片分开的独立文件。竖版是 end-vertical.html。
+     落款只有账号名，不放任何公司或品牌标识；画面里不出现网址、平台名。
+     要换字：改下面 data-composition-variables 里各项的 default 和正文里对应的字，或者渲染时用 --variables-file 传一份 JSON 盖掉。留空的行不显示。
+     这个文件里的路径（film.js、assets/…）都从视频目录算起：HyperFrames 渲染时就是这么读的，直接双击打开看不到画面。
+     渲染（在视频目录下）：npx --yes hyperframes@0.10.18 render -c compositions/end.html -o out/cube-end-h.mp4 -->
+<html
+  lang="zh-Hans"
+  data-composition-variables='[
+    {"id":"refhead","type":"string","label":"参考资料的标题（可留空）","default":"参考资料"},
+    {"id":"ref1","type":"string","label":"参考资料 1（可留空）","default":"Rokicki 等四人 · God&#39;s Number is 20（2010）"},
+    {"id":"ref2","type":"string","label":"参考资料 2（可留空）","default":"论文 2013 年刊于 SIAM J. Discrete Math."},
+    {"id":"claim1","type":"string","label":"声明：上面一行小字","default":"本片的画面、配乐、音效，全部由"},
+    {"id":"claim2","type":"string","label":"声明：大字","default":"AI 写代码生成"},
+    {"id":"claim3","type":"string","label":"声明：下面一行小字","default":"没用视频生成模型"},
+    {"id":"name","type":"string","label":"落款","default":"老孙 | Ethan Sun"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/vendor/three/build/three.module.js", "three/addons/": "./assets/vendor/three/addons/" } }
+    </script>
+    <style>
+      @font-face { font-family: "CB Song"; font-weight: 900; src: local("STSongti-SC-Black"), local("Songti SC Black"); }
+      @font-face { font-family: "CB Hei"; font-weight: 600; src: local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("STHeitiSC-Medium"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #05060a; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      /* 魔方在左，字在右，靠右对齐；三块字（参考资料、声明、落款）依次升上来。带字距的行用负的右边距把最后一个字后面的空收回去，各行的右边才对得齐
+         （所以这些行比容器宽出一点，标了 data-layout-allow-overflow） */
+      .hud { position: absolute; right: 130px; text-align: right; color: #ffffff; white-space: nowrap; opacity: 0; }
+      .hud div:empty { display: none; }
+      #refs { top: 140px; }
+      #refs .h { font-family: "CB Hei"; font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: 0.2em; margin-right: -0.2em; color: #aab4d4; }
+      #refs .r { margin-top: 16px; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: 0.02em; color: #c9d0e6; }
+      #claim { top: 388px; }
+      #claim .k { font-family: "CB Hei"; font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: 0.06em; margin-right: -0.06em; color: #c9d0e6; }
+      #claim .b { margin-top: 26px; font-family: "Inter", "CB Song"; font-weight: 900; font-size: 112px; line-height: 1; letter-spacing: 0.04em; margin-right: -0.04em; }
+      #claim .s { margin-top: 28px; font-family: "CB Hei"; font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: 0.06em; margin-right: -0.06em; color: #c9d0e6; }
+      #who { bottom: 140px; }
+      #who .nm { font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 48px; line-height: 1; letter-spacing: 0.06em; margin-right: -0.06em; color: #e3e7f3; }
+      #fade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #05060a; opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="end" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <canvas id="stage" width="1920" height="1080" data-shot="end-h" data-layout-allow-overflow></canvas>
+      <div id="refs" class="hud" data-layout-allow-occlusion>
+        <div class="h" data-layout-allow-overflow data-var-text="refhead">参考资料</div>
+        <div class="r" data-var-text="ref1">Rokicki 等四人 · God's Number is 20（2010）</div>
+        <div class="r" data-var-text="ref2">论文 2013 年刊于 SIAM J. Discrete Math.</div>
+      </div>
+      <div id="claim" class="hud" data-layout-allow-occlusion>
+        <div class="k" data-layout-allow-overflow data-var-text="claim1">本片的画面、配乐、音效，全部由</div>
+        <div class="b" data-layout-allow-overflow data-var-text="claim2">AI 写代码生成</div>
+        <div class="s" data-layout-allow-overflow data-var-text="claim3">没用视频生成模型</div>
+      </div>
+      <div id="who" class="hud" data-layout-allow-occlusion>
+        <div class="nm" data-layout-allow-overflow data-var-text="name">老孙 | Ethan Sun</div>
+      </div>
+      <div id="fade" data-layout-allow-occlusion></div>
+      <audio id="sound" class="clip" src="assets/end.wav" data-start="0" data-duration="8" data-track-index="3" data-volume="1"></audio>
+    </div>
+    <script type="module" src="film.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        // 从暗里亮起来（正片结尾是暗下去的，两段接起来是一次“暗一下”），然后三块字（参考资料、声明、落款）依次升上来，留到最后
+        tl.fromTo("#fade", { opacity: 1 }, { opacity: 0, duration: 0.8, ease: "power1.inOut", immediateRender: false }, 0.1);
+        const rise = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", immediateRender: false }, at);
+        rise("#refs", 0.5); rise("#claim", 1.1); rise("#who", 1.7);
+        tl.to({}, { duration: 0.01 }, 7.98);
+        window.__timelines["end"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+# 本地工作区：过程文件、成片、样帧、内部记录。不进仓库。
+work/
+
+# 依赖和环境
+node_modules/
+.venv/
+__pycache__/
+
+# 每个视频的渲染产物和 HyperFrames 的本地状态
+**/out/
+**/.hyperframes/
+**/snapshots/
+
+# 声音由 tools/sound.py 生成，不提交
+**/assets/*.wav
+
+.DS_Store

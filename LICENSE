@@ -1,0 +1,55 @@
+cube-lab — Copyright (c) 2026 Ethan Sun (https://github.com/ethan-sun-dev)
+
+This repository is source-available for learning and research only.
+Commercial use of any kind is not permitted.
+
+本仓库公开源码，仅供学习和研究使用，禁止任何形式的商业使用。
+
+------------------------------------------------------------------------
+1. Code / 代码
+------------------------------------------------------------------------
+
+All source code in this repository (HTML, JavaScript, Python, shell scripts
+and similar files), except the third-party files listed in section 3, is
+licensed under the PolyForm Noncommercial License 1.0.0:
+
+    https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Required Notice: Copyright (c) 2026 Ethan Sun (https://github.com/ethan-sun-dev)
+
+------------------------------------------------------------------------
+2. Content / 内容
+------------------------------------------------------------------------
+
+All non-code content in this repository — documentation, storyboards,
+scripts and captions, skills, images, and any video or audio rendered from
+this repository — is licensed under Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+
+    https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Attribution: "cube-lab by Ethan Sun, https://github.com/ethan-sun-dev/cube-lab"
+
+------------------------------------------------------------------------
+3. Third-party files / 第三方文件
+------------------------------------------------------------------------
+
+- videos/*/assets/vendor/three/ — three.js, MIT License, Copyright (c)
+  2010-2024 three.js authors. See videos/*/assets/vendor/three/LICENSE.
+  These files keep their own license.
+
+The following are not included in this repository and are fetched at run
+time under their own terms: HyperFrames (via npx), GSAP (via CDN), Chrome
+headless shell (via HyperFrames).
+
+------------------------------------------------------------------------
+4. Trademarks / 商标
+------------------------------------------------------------------------
+
+"Rubik's" and "Rubik's Cube" are trademarks of their respective owner.
+This project is not affiliated with, endorsed by or sponsored by the
+trademark owner. The term is used only to describe the puzzle.
+No license is granted to any trademark, name or logo.
+
+本项目与 Rubik's 商标所有者无关，未获其授权或赞助；该词只用于指称这种益智玩具。
+本许可不授予任何商标、名称或标志的使用权。

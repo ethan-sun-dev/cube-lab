@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/vendor/three/build/three.module.js", "three/addons/": "./assets/vendor/three/addons/" } }
+    </script>
+    <style>
+      @font-face { font-family: "CB Song"; font-weight: 900; src: local("STSongti-SC-Black"), local("Songti SC Black"); }
+      @font-face { font-family: "CB Hei"; font-weight: 600; src: local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("STHeitiSC-Medium"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #05060a; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .hud { position: absolute; color: #ffffff; white-space: nowrap; opacity: 0; }
+      .lab { font-family: "CB Hei"; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: 0.08em; color: #aab4d4; }
+      .num { margin-top: 30px; font-family: "Archivo Black"; font-size: 220px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+      .num span { font-size: 84px; color: #aab4d4; }
+      #title { left: 130px; top: 330px; }
+      #title .a { font-family: "CB Song"; font-weight: 900; font-size: 230px; line-height: 1; letter-spacing: 0.06em; }
+      #title .b { margin-top: 34px; font-family: "CB Hei"; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: 0.08em; color: #aab4d4; }
+      #title .b b { font-family: "Archivo Black"; font-weight: 400; font-size: 76px; color: #ffffff; letter-spacing: 0; }
+      #count { left: 0; right: 0; top: 84px; text-align: center; }
+      #count .n { font-family: "Archivo Black"; font-size: 104px; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+      #count .l { margin-top: 22px; font-family: "CB Hei"; font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: 0.08em; color: #aab4d4; }
+      #ring { left: 130px; top: 110px; }
+      #ring .n { font-family: "Archivo Black"; font-size: 300px; line-height: 0.9; }
+      #ring .l { margin-top: 20px; font-family: "CB Hei"; font-weight: 600; font-size: 46px; line-height: 1.35; letter-spacing: 0.06em; color: #aab4d4; }
+      #ring .s { margin-top: 30px; font-family: "CB Hei"; font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: 0.06em; color: #8a94b4; }
+      #mix { left: 130px; top: 380px; }
+      #step { right: 130px; bottom: 170px; text-align: right; }
+      #god { right: 130px; top: 330px; text-align: right; }
+      #god .b { margin-top: 36px; font-family: "CB Song"; font-weight: 900; font-size: 170px; line-height: 1; letter-spacing: 0.04em; }
+      #god .c { margin-top: 44px; font-family: "CB Hei"; font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: 0.06em; color: #aab4d4; }
+      .cap, .capl { position: absolute; font-family: "Inter", "CB Hei"; font-weight: 600; font-size: 46px; letter-spacing: 0.04em; color: #ffffff; white-space: nowrap; opacity: 0;
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9); }
+      .cap { left: 0; right: 0; bottom: 70px; text-align: center; line-height: 1.2; }
+      .capl { left: 130px; top: 730px; line-height: 1.4; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="77" data-width="1920" data-height="1080">
+      <canvas id="stage" width="1920" height="1080" data-shot="h" data-layout-allow-overflow></canvas>
+      <div id="shade" class="hud" style="left: 0; top: 0; width: 1920px; height: 420px; background: linear-gradient(rgba(5, 6, 10, 0.92), rgba(5, 6, 10, 0))"></div>
+      <div id="floor" class="hud" style="left: 0; bottom: 0; width: 1920px; height: 300px; background: linear-gradient(rgba(5, 6, 10, 0), rgba(5, 6, 10, 0.9))"></div>
+      <div id="title" class="hud" data-layout-allow-occlusion><div class="a">魔方</div><div class="b">最多 <b>20</b> 步</div></div>
+      <div id="mix" class="hud" data-layout-allow-occlusion><div class="lab">把它拧乱</div><div class="num"><b id="mix-n">0</b><span> / 20</span></div></div>
+      <div id="count" class="hud" data-layout-allow-occlusion><div class="n" id="count-n">0</div><div class="l">种不同的状态</div></div>
+      <div id="ring" class="hud" data-layout-allow-occlusion><div class="n">20</div><div class="l">圈之内，<br />所有状态全部到齐</div><div class="s">示意：个数不按真实比例</div></div>
+      <div id="step" class="hud" data-layout-allow-occlusion><div class="lab">还原</div><div class="num"><b id="step-n">0</b><span> / 20</span></div></div>
+      <div id="god" class="hud" data-layout-allow-occlusion><div class="lab">这个 20，人们叫它</div><div class="b">上帝之数</div><div class="c">再乱的魔方，20 步之内必能还原</div></div>
+      <div id="cap1" class="cap" data-layout-allow-occlusion>一个面转 90° 或 180°，都算一下</div>
+      <div id="cap2" class="cap" data-layout-allow-occlusion>这，只是它的一种样子</div>
+      <div id="cap3" class="cap" data-layout-allow-occlusion>约 4325 亿亿种</div>
+      <div id="cap4" class="cap" data-layout-allow-occlusion>每秒看一种，要看 1.37 万亿年</div>
+      <div id="cap5" class="cap" data-layout-allow-occlusion>约等于宇宙年龄的 100 倍</div>
+      <div id="cap6" class="cap" data-layout-allow-occlusion>拧 1 下能到的，排第 1 圈；拧 2 下的，排第 2 圈</div>
+      <div id="cap7" class="capl" data-layout-allow-occlusion>真要走满 20 步的，<br />少之又少</div>
+      <div id="cap8" class="capl" data-layout-allow-occlusion>还原的那一个，<br />就在第 20 圈</div>
+      <div id="cap9" class="cap" data-layout-allow-occlusion>这个数，2010 年才被算出来</div>
+      <div id="fade" class="hud" data-layout-allow-occlusion style="left: 0; top: 0; width: 1920px; height: 1080px; background: #05060a"></div>
+      <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="77" data-track-index="3" data-volume="1"></audio>
+    </div>
+    <script type="module" src="film.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        // 淡入、停留、淡出；不给 b 就一直留到最后
+        const show = (sel, a, b) => {
+          tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, a);
+          if (b) tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power2.in", immediateRender: false }, b);
+        };
+        const counter = (id, at, dur) => { const n = document.getElementById(id), o = { v: 0 }; tl.to(o, { v: 20, duration: dur, ease: "none", onUpdate: () => { n.textContent = Math.min(20, Math.floor(o.v + 0.5)); } }, at); };
+
+        // 片名
+        show("#title", 1.2, 5.8);
+        // 拧乱：计数和 film.js 的 SCRAMBLE_STEP 同步（6.5 秒起，每步 0.25 秒）
+        show("#mix", 6.3, 12.2); counter("mix-n", 6.5, 5);
+        show("#cap1", 8.0, 11.6);
+        show("#cap2", 12.4, 15.4); show("#floor", 13.2, 15.5); // 小魔方飞过字幕时，底下压一条暗带
+        // 状态总数
+        show("#count", 16, 36.5); show("#shade", 15.6, 36.9);
+        const N = 43252003274489856000n, cn = document.getElementById("count-n"), o = { p: 0 };
+        tl.to(o, { p: 1, duration: 6, ease: "power2.inOut", onUpdate: () => { cn.textContent = ((N * BigInt(Math.round(Math.pow(o.p, 4) * 1e9))) / 1000000000n).toLocaleString("en-US"); } }, 16.5);
+        show("#floor", 22.8, 36.9);
+        show("#cap3", 23.0, 27.2); show("#cap4", 27.8, 32.2); show("#cap5", 32.6, 36.5);
+        // 20 个圆环
+        show("#floor", 39.0, 44.4); show("#cap6", 39.2, 44.0);
+        show("#ring", 46, 53.2);
+        show("#cap7", 46.8, 49.9); show("#cap8", 50.3, 53.2);
+        // 俯冲回去
+        show("#floor", 54.2, 57.9); show("#cap9", 54.4, 57.6);
+        // 还原：计数和 SOLVE_STEP 同步（58.5 秒起，每步 0.5 秒）
+        show("#step", 58.5, 70.0); counter("step-n", 58.5, 10);
+        // 结尾：“上帝之数”留到最后，然后整个画面暗下去。片尾是另外两个文件：compositions/end.html（横）、compositions/end-vertical.html（竖）
+        show("#god", 70.5);
+        tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.inOut", immediateRender: false }, 75.8);
+        tl.to({}, { duration: 0.01 }, 76.98);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
