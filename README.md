@@ -61,22 +61,31 @@ npm run render:end-h      # 横版片尾（另有 render:end-v、render:end-v-en
 
 渲染时间看机器，77 秒的正片要逐帧算 2310 帧，耐心等。
 
-## 用 AI 一起做
+## 用 AI 一起做：技能对所有模型通用
 
-这个系列本身就是和 AI coding 工具一起做的。做的过程中积累的经验，整理成了三个技能（skill），放在 [`.claude/skills/`](.claude/skills/)，支持技能的 AI 工具打开这个仓库就能用；别的工具可以直接读这几份文件：
+这个系列本身就是和 AI 编程工具一起做的。做的过程中积累的经验，整理成了三个技能（skill），放在 [`.agents/skills/`](.agents/skills/)。
 
-| 技能 | 讲什么 |
-| --- | --- |
-| [cube-film](.claude/skills/cube-film/SKILL.md) | 做一支片子的流程（立项 → 样帧 → 样片 → 全片 → 渲染）、画面标准、HyperFrames 的已知坑 |
-| [cube-truth](.claude/skills/cube-truth/SKILL.md) | 魔方状态模型 `cube.js`、怎么验证一串转动、事实核查、常见的错误说法 |
-| [cube-sound](.claude/skills/cube-sound/SKILL.md) | 用 numpy 合成配乐和音效，让每一步转动落在拍子上 |
+技能用的是 [Agent Skills 开放格式](https://agentskills.io)：每个技能是一个文件夹，里面一份 `SKILL.md`（开头几行写名字和用途，下面是普通 Markdown），有的还附带脚本。内容不绑定任何一家的模型或工具，规则对所有模型一样。
 
-项目约定见 [AGENTS.md](AGENTS.md)。
+| 技能 | 讲什么 | 附带 |
+| --- | --- | --- |
+| [cube-film](.agents/skills/cube-film/SKILL.md) | 做一支片子的流程（立项 → 样帧 → 样片 → 全片 → 渲染）、画面标准、HyperFrames 的已知坑 | `stage.sh` |
+| [cube-truth](.agents/skills/cube-truth/SKILL.md) | 魔方状态模型、怎么验证一串转动、事实核查、常见的错误说法 | `cube.js`、`verify-superflip.mjs` |
+| [cube-sound](.agents/skills/cube-sound/SKILL.md) | 用 numpy 合成配乐和音效，让每一步转动落在拍子上 | — |
+
+**怎么用：**
+
+- **支持 Agent Skills 的工具**：打开仓库就能用，它们会从 `.agents/skills/` 自己发现。Claude Code 读 `.claude/skills/`，仓库里这是指向同一目录的链接。
+- **读 `AGENTS.md` 的工具**：[AGENTS.md](AGENTS.md) 里有一张表，告诉 AI 做什么事之前读哪份技能。
+- **其他任何模型（网页聊天也行）**：把对应的 `SKILL.md` 内容贴进对话，或者让它先读这个文件。
+- **只想要魔方模型**：复制 `.agents/skills/cube-truth/scripts/cube.js`，装 `three`，就能在自己的视频、游戏、可视化里用。
+
+> Windows 上如果没开 git 的符号链接支持，`.claude/skills` 会变成一个小文本文件。不影响其他工具；用 Claude Code 的话，把 `.agents/skills` 复制一份到 `.claude/skills` 即可。
 
 ## 目录
 
 ```
-.claude/skills/      经验整理成的技能
+.agents/skills/      经验整理成的技能（通用格式，附脚本）
 videos/
   01-gods-number/    上帝之数
     BRIEF.md         这支片子讲什么、怎么做的
@@ -112,6 +121,6 @@ videos/
 
 **01 God's Number** (`videos/01-gods-number/`): a 77-second 3D film. A cube is scrambled with 20 moves into the "superflip", then solved with the same 20 moves (the superflip formula is its own inverse). Horizontal, vertical and English vertical cuts, plus 8-second end cards. Render it yourself — see the steps above (Node.js 22+, FFmpeg, Python 3 with numpy; Chinese fonts are the macOS system fonts).
 
-The lessons learned are packaged as agent skills in `.claude/skills/` (film workflow, cube model and fact-checking, sound synthesis).
+The lessons learned are packaged as model-agnostic [Agent Skills](https://agentskills.io) in `.agents/skills/` (film workflow, cube model and fact-checking, sound synthesis). Tools that support the format discover them automatically (`.claude/skills` links to the same folder); with any other model, just have it read the relevant `SKILL.md`. `AGENTS.md` says which skill to read for which task.
 
 **License:** source-available for learning and research only, **no commercial use**. Code: PolyForm Noncommercial 1.0.0. Content (docs, scripts, skills, images, and any video or audio rendered from this repo): CC BY-NC 4.0. Third-party files keep their own licenses (three.js: MIT). "Rubik's" is a trademark of its owner; this project is not affiliated with or endorsed by it.
