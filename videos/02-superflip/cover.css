@@ -1,0 +1,18 @@
+/* 封面六个入口共用，接在 film.css 后面。画面借正片的一帧（film.js 的静帧模式），这里只排标题。
+   竖版的字放在 x 120–888、y 288 以下，避开平台顶部和右侧的界面；主体留在 y 1560 以上。 */
+#pitch { position: absolute; left: 112px; top: 50%; transform: translateY(-50%); }
+#pitch .kicker { display: flex; align-items: center; gap: 20px; color: #f2bf76; font: 600 40px/1.2 "SF Hei", "Helvetica Neue", sans-serif; }
+#pitch .kicker::before { content: ""; width: 44px; height: 4px; background: #f2bf76; }
+#pitch h1 { margin-top: 26px; color: #fbf7ee; font: 900 184px/1.1 "SF Song", Georgia, serif; letter-spacing: -.02em;
+  white-space: nowrap; text-shadow: 0 6px 34px rgba(3, 7, 12, .7); }
+#pitch h1 em { color: #ffca64; font-style: normal; }
+#pitch .sub { margin-top: 30px; color: #dfe6ea; font: 600 52px/1.25 "SF Hei", "Helvetica Neue", sans-serif; white-space: nowrap; }
+#pitch .formula { margin-top: 34px; padding: 18px 0; border-block: 1px solid #56616b; display: grid; grid-template-columns: repeat(10, auto);
+  justify-content: start; gap: 8px 22px; color: #c9d3d8; font: 600 34px/1.2 Menlo, monospace; }
+.cover.wide #scrim { background: linear-gradient(90deg, rgba(6,12,20,.95), rgba(6,12,20,.84) 30%, transparent 56%); }
+.cover.portrait #scrim { background: linear-gradient(180deg, rgba(6,12,20,.9), rgba(6,12,20,.72) 26%, transparent 40%); }
+.portrait #pitch { left: 120px; top: 292px; transform: none; }
+.portrait #pitch .kicker { font-size: 36px; }
+.portrait #pitch h1 { margin-top: 18px; font-size: 156px; line-height: 1.08; }
+.portrait #pitch .sub { margin-top: 20px; font-size: 44px; }
+.portrait #pitch .formula { margin-top: 22px; padding: 12px 0; gap: 4px 18px; font-size: 30px; }
