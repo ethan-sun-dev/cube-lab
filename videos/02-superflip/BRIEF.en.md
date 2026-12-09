@@ -56,7 +56,7 @@ Anyone who has seen a 3×3 cube, including viewers who have never solved one. Us
 | 74–80 sec | Match-cut on the white–green edge from solved back to superflip and push in as the film asks about the shortest solution. | The same sequence solves it in twenty moves. Could one fewer work? |
 | 80–88 sec | Winter’s name and the year appear with the subtitles. | In 1992, Dik T. Winter gave another twenty-move solution. / Twenty moves are enough. |
 | 88–100 sec | Reid’s name and the date appear over stationary superflip. Hold on “20 moves minimum.” | In January 1995, Michael Reid proved that nineteen moves or fewer couldn’t solve it. / So twenty is the minimum. |
-| 100–106 sec | Hard-cut to another documented twenty-move position shown on cube20.org at the same scale and camera angle. Keep “20 moves minimum” in place as the sticker pattern changes. | This one also needs twenty moves. / Over a hundred million such positions have been found. |
+| 100–106 sec | Hard-cut to another documented twenty-move position shown on cube20.org at the same scale and camera angle. Keep “20 moves minimum” in place as the sticker pattern changes. | Superflip isn’t the only 20-move position. / Over a hundred million such positions have been found. |
 | 106–112 sec | Hard-cut back to superflip from the same angle. Keep “20 moves minimum” in place and settle on the white–green edge flipped in its slot. | Twelve edges flipped in place, twenty moves minimum to solve. / It was the first position proven to require twenty moves. |
 | 112–115 sec | Hold on superflip for the final question, then cut to black. | How did anyone find those twenty moves? |
 
