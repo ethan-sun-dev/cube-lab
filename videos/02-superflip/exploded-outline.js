@@ -1,6 +1,6 @@
 // 爆炸图的棱块轮廓。先画可见块的编号，再按像素距离着色；两块棱前后相邻也能分开。
 // 看得到贴纸的棱用亮金实线；两张贴纸都背向镜头的棱用细而暗的金色虚线勾出整块，十二条都数得到。
-// 此段相机、拆件位置、局面均固定，第一次跳到该段时计算一次遮罩即可。
+// 此段机位、拆件位置、局面均固定，只有镜头极慢地变焦：按给定的参考变焦算一次遮罩，之后跟着镜头整体缩放。
 import * as THREE from "three";
 
 // 整块在画面上的外轮廓：把圆角块和贴纸的顶点投到屏幕，取凸包（圆角盒是凸的）。
@@ -26,7 +26,7 @@ function silhouette(cubie, camera, width, height) {
   return [...half(points), ...half(points.reverse())];
 }
 
-export function explodedOutline(renderer, camera, cubies) {
+export function explodedOutline(renderer, camera, cubies, referenceZoom) {
   const { width, height } = renderer.domElement;
   const overlay = document.createElement("canvas");
   overlay.width = width;
@@ -36,6 +36,10 @@ export function explodedOutline(renderer, camera, cubies) {
   renderer.domElement.after(overlay);
 
   function paint() {
+    // 不管先渲染到哪一帧，都按同一个参考变焦来画，保证每一帧只由时间决定。
+    const zoom = camera.zoom;
+    camera.zoom = referenceZoom;
+    camera.updateProjectionMatrix();
     const ids = new THREE.Scene();
     ids.background = new THREE.Color(0);
     const edges = new Set();
@@ -175,14 +179,19 @@ export function explodedOutline(renderer, camera, cubies) {
       }
     }
     ctx.putImageData(image, 0, 0);
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
   }
 
   let painted = false;
-  return (visible) => {
+  // center 是镜头主点在画面里的位置（0–1），变焦以它为中心。
+  return (visible, center) => {
     if (visible && !painted) {
       paint();
       painted = true;
     }
     overlay.hidden = !visible;
+    overlay.style.transformOrigin = `${center.x * 100}% ${center.y * 100}%`;
+    overlay.style.transform = `scale(${camera.zoom / referenceZoom})`;
   };
 }

@@ -43,6 +43,9 @@ rim.position.set(2, 5, -6);
 const fill = new THREE.DirectionalLight(0xffeece, 0.68);
 fill.position.set(5, 1, 5);
 scene.add(key, key.target, rim, fill);
+// 绕行时三盏灯和环境光跟着镜头转，地面高光始终落在标准机位的位置，暗场背景不被反光扫白。
+const rig = [key, rim, fill].map(light => ({ light, home: light.position.clone() }));
+const up = new THREE.Vector3(0, 1, 0);
 // 竖版在更远机位用薄雾；地面延伸至完全入雾处，远端自然融入暗场。
 const floorSize = tall ? 600 : 180;
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize),
@@ -127,7 +130,12 @@ for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <
   cubies.push({ home, node, body, stickers, whiteGreen: x === 0 && y === 1 && z === 1 });
   scene.add(node);
 }
-const showOutline = explodedOutline(renderer, camera, cubies);
+// 拆开后到绕行前一直极慢地推近，硬切前后接着同一条推近；绕行时收回标准机距。只改镜头变焦，不动机位。
+const settled = cue.expand + film.expandDuration;
+const pushAt = t => 1 + film.pushPerSecond * (cue.orbit - settled) * clamp((t - settled) / (cue.orbit - settled)) *
+  (1 - smooth((t - cue.orbit) / (T.notation - cue.orbit)));
+// 金边遮罩只算一次，按棱这一组正中的变焦来画，前后各缩放不到 1%。
+const showOutline = explodedOutline(renderer, camera, cubies, pushAt((cue.groups[1] + cue.groups[2]) / 2));
 const homes = cubies.map(c => c.home);
 const first = statesAfter(homes, SEQ);
 const second = statesAfter(homes, SEQ, first.at(-1));
@@ -165,10 +173,11 @@ function placeCamera(t, expansion) {
   const screenX = f.x + inset * 0.025;
   d += 0.6 * inset;
   if (t < cue.expand) d += (1 - smooth(t / cue.expand)) * 1.65;
-  if (t >= cue.orbit && t < T.notation) {
-    // 绕到左后侧，回到标准方位；主角始终保持同一世界坐标。
-    az -= 2 * Math.PI * smooth((t - cue.orbit) / (T.notation - cue.orbit));
-  }
+  // 绕到左后侧，回到标准方位；主角始终保持同一世界坐标。
+  const turn = t >= cue.orbit && t < T.notation ? -2 * Math.PI * smooth((t - cue.orbit) / (T.notation - cue.orbit)) : 0;
+  az += turn;
+  for (const { light, home } of rig) light.position.copy(home).applyAxisAngle(up, turn);
+  scene.environmentRotation.y = turn;
   // 历史段慢慢绕向标准机位；另一局面的短弧在两次硬切处回到同一角度。
   const history = clamp((t - T.winter) / (T.other - T.winter));
   let zoom = 1;
@@ -196,8 +205,11 @@ function placeCamera(t, expansion) {
     .multiplyScalar(d).add(focus);
   camera.lookAt(focus);
   // 竖版拆开后整体下移一点，给上方的数量列表和图例留出空隙。
-  camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - f.y - f.drop * expansion), W, H);
+  const screenY = f.y + f.drop * expansion;
+  camera.zoom = pushAt(t);
+  camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - screenY), W, H);
   camera.updateMatrixWorld();
+  return { x: screenX, y: screenY };
 }
 const screen = point => {
   const p = point.clone().project(camera);
@@ -270,7 +282,7 @@ function drawLabels(t, action) {
 
 function renderAt(t) {
   const a = actionAt(t);
-  const expand = smooth((t - cue.expand) / 2.3) * (1 - smooth((t - cue.reassemble) / (T.notation - cue.reassemble)));
+  const expand = smooth((t - cue.expand) / film.expandDuration) * (1 - smooth((t - cue.reassemble) / (T.notation - cue.reassemble)));
   // 角块、棱、中心三组的起点各自给定：棱这一组要留够时间读图例、数金边。
   const group = t < T.reveal ? cue.groups.findLastIndex(at => at <= t) : -1;
   const showFlippedEdges = group === 1;
@@ -299,12 +311,14 @@ function renderAt(t) {
   scene.fog.density = tall ? mix(0.025, 0.011, expand) : mix(0.039, 0.014, expand);
   key.shadow.intensity = 1 - expand;
   floor.position.y = -1.58 - 1.10 * expand;
-  placeCamera(t, expand);
+  const center = placeCamera(t, expand);
   updateCopy(t, a.i, a.seq.length === 1 ? a.seq[0] : null, group);
   drawLabels(t, a);
-  document.getElementById("black").style.opacity = t >= cue.black ? "1" : "0";
+  // 开场从全黑亮起，片尾淡到全黑，cue.black 时已经全黑。
+  document.getElementById("black").style.opacity =
+    String(Math.max(1 - smooth(t / film.fade), smooth((t - cue.black + film.fade) / film.fade)));
   renderer.render(scene, camera);
-  showOutline(showFlippedEdges);
+  showOutline(showFlippedEdges, center);
 }
 const root = document.getElementById("root");
 const tl = gsap.timeline({ paused: true });
