@@ -6,7 +6,7 @@
 
 没用视频生成模型。每一帧画面、每一个声音，都是 AI 写的代码算出来的；魔方的每一步转动都是真的，用脚本验证过。
 
-> 公开源码，**仅供学习和研究，禁止商用**。见 [许可](#许可)。
+> 公开源码，**允许非商业使用，禁止商用**。见 [许可](#许可)。
 
 ## 作品
 
@@ -27,10 +27,10 @@
 
 **需要：**
 
-- Node.js 22 或更新
+- Node.js 22.19 或更新（HyperFrames 0.10.18 要求 ≥22.19.0）
 - FFmpeg
 - Python 3（只用到 numpy）
-- 渲染时要联网（第一次会自动下载 headless Chrome；动画库 GSAP 从 CDN 加载）
+- 渲染时要联网（`npx` 从 npm 下载 HyperFrames 0.10.18；第一次会自动下载 headless Chrome；动画库 GSAP 从 CDN 加载）
 - 中文字体用的是 macOS 自带的宋体和苹方。在 Windows、Linux 上也能渲染，但中文会换成系统里别的字体。
 
 **步骤：**
@@ -44,12 +44,17 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cd videos/01-gods-number
 ../../.venv/bin/python tools/sound.py
+```
 
-# 2. 依赖和自检：验证片中那 20 步确实是对的
-npm install
+Windows 原生终端把 `.venv/bin/` 换成 `.venv\Scripts\`。用 `.venv` 的 Python 运行声音脚本。`npm run sound` 按 `PATH` 查找 `python3`。
+
+```bash
+# 2. 安装依赖并检查
+npm ci
 npm run verify
+npm run check     # 横版入口的 lint/布局检查；其他入口见 .agents/skills/cube-film
 
-# 3. 预览（浏览器里拖时间轴看）
+# 3. 预览（浏览器里拖时间轴看；会占住终端，渲染前 Ctrl+C 退出或另开一个终端）
 npm run dev
 
 # 4. 渲染，输出到 out/
@@ -109,7 +114,7 @@ videos/
 - **内容**（文档、分镜、字幕、技能、图片，以及用本仓库渲染出的视频和声音）：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
 - 第三方文件保留各自的许可（three.js 为 MIT）。
 
-可以学习、研究、修改、非商业地分享，分享时注明出处。**任何商业使用都不允许**，包括用作商业内容的素材、放进收费课程或产品。严格说，这是“源码公开”，不是 OSI 定义的开源。详见 [LICENSE](LICENSE)。
+可以学习、研究、修改、非商业地分享，分享时注明出处。**任何商业使用都不允许**，包括用作商业内容的素材、放进收费课程或产品。这是对本项目自有材料的概括，具体以 `LICENSE` 中对应许可为准。three.js 按 MIT 许可使用。严格说，这是“源码公开”，不是 OSI 定义的开源。详见 [LICENSE](LICENSE)。
 
 “Rubik's”是其所有者的注册商标。本项目与商标所有者无关，未获其授权；这个词只用于指称这种益智玩具。
 

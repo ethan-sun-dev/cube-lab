@@ -1,6 +1,6 @@
 ---
 name: cube-sound
-description: 用 numpy 给魔方作品合成配乐和音效：和画面共用一套时间点、每一步转动落在拍子上、逐字节可复现、交付前怎么量音量。做或改声音前使用。Synthesize music and sound effects with numpy, beat-locked to cube moves.
+description: 用 numpy 给魔方作品合成配乐和音效：和画面共用一套时间点、每一步转动落在拍子上、同一 numpy 版本下逐字节可复现、交付前怎么量音量。做或改声音前使用。Synthesize music and sound effects with numpy, beat-locked to cube moves.
 license: CC-BY-NC-4.0
 compatibility: 需要 Python 3 和 numpy（仓库根 requirements.txt）；量成片音量要 FFmpeg。不依赖任何特定的 AI 工具或模型。
 metadata:
@@ -12,7 +12,7 @@ metadata:
 
 **中文** | [English](SKILL.en.md)
 
-示范在 `videos/01-gods-number/tools/sound.py`：不用采样、不用模型，全部 numpy 合成；随机数用固定种子，同样的代码每次生成逐字节相同的 wav。
+示范在 `videos/01-gods-number/tools/sound.py`：不用采样、不用模型，全部 numpy 合成。随机数用固定种子，逐字节一致只在使用同一份代码和同一 numpy 版本时成立。
 
 ## 环境
 
@@ -36,5 +36,5 @@ wav 不进 git，下载代码后自己生成。
 ## 交付前
 
 - 母带峰值留到约 −1 dBFS。
-- 渲染器在 AAC 编码后还会做一道真峰值保护，响的段落可能再低零点几 dB：量 mp4 里的音轨（`ffmpeg -i out/x.mp4 -af volumedetect -f null -`），不只量 wav。
+- 渲染器在 AAC 编码后会做真峰值保护，响的段落可能再低零点几 dB。用 `ffmpeg -i out/x.mp4 -af ebur128=peak=true -f null -` 测量 MP4 里的音轨，查看输出汇总中 `True peak` 下的 dBFS 读数。
 - 大多数 AI 模型听不到声音。不能听的，交付时如实说“只按数字核对过”，请人听一遍。

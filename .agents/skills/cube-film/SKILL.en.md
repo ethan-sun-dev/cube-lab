@@ -2,7 +2,7 @@
 name: cube-film
 description: Make Rubik's-cube films from code (HyperFrames + Three.js, no AI video model) — workflow from brief, storyboard, sample frames and sample clip to full film and render; the quality bar; known HyperFrames pitfalls (multiple entries, vertical safe zones, AAC true-peak guard, local fonts). Use before making or changing any film in cube-lab.
 license: CC-BY-NC-4.0
-compatibility: Needs Node.js 22+, FFmpeg and network access (HyperFrames 0.10.18 runs via npx and downloads a headless Chrome on first run; GSAP loads from a CDN). Works with any AI coding tool that can read files and run commands; models that can see images can check rendered frames themselves.
+compatibility: Needs Node.js ≥22.19, FFmpeg and network access (HyperFrames 0.10.18 runs via npx and downloads headless Chrome on first run, and GSAP loads from a CDN). Any AI coding tool that can read files and run commands can use this skill. Models that can see images can check rendered frames themselves.
 metadata:
   project: cube-lab
   version: "1.0"
@@ -37,7 +37,8 @@ Drafts whose direction was rejected go to `work/NN-short-name/drafts/vN-short-na
 
 ## Starting a new episode
 
-- Copy `cube.js`, `tools/verify.mjs`, `tools/stage.sh`, `assets/vendor/three/`, `package.json`, `hyperframes.json` and `AGENTS.md` from `videos/01-gods-number/`; change the name in `package.json` and `meta.json`. `stage.sh` is also in this skill's `scripts/`.
+- Copy `cube.js`, `tools/verify.mjs`, `tools/stage.sh`, `assets/vendor/three/`, `package.json`, `hyperframes.json`, `meta.json`, `AGENTS.md` and `AGENTS.en.md` from `videos/01-gods-number/`. Change the name in `package.json`, update `meta.json`, and adapt both project guides. `stage.sh` is also in this skill's `scripts/`.
+- Update the sequence in `tools/verify.mjs`, the render scripts in `package.json` and their `-o` output filenames for the new episode.
 - Each episode is a self-contained project; episodes never reference each other's files. When `cube.js` improves, copy it into each episode and run `npm run verify` in each.
 
 ## Known HyperFrames pitfalls (tested on 0.10.18)
