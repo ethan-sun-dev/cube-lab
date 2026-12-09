@@ -6,7 +6,7 @@
 
 没用视频生成模型。每一帧画面、每一个声音，都是 AI 写的代码算出来的；魔方的每一步转动都是真的，用脚本验证过。
 
-> 公开源码，**允许非商业使用，禁止商用**。见 [许可](#许可)。
+> 源码采用开源许可，原创内容采用开放许可，均可商用。见 [许可](#许可)。
 
 ## 作品
 
@@ -110,11 +110,11 @@ videos/
 
 ## 许可
 
-- **代码**：[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
-- **内容**（文档、分镜、字幕、技能、图片，以及用本仓库渲染出的视频和声音）：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
-- 第三方文件保留各自的许可（three.js 为 MIT）。
+- **原创代码**采用 [MIT 许可证](https://opensource.org/license/mit)，允许商用、修改和再分发。分发代码副本或实质性部分时须保留版权和许可声明。
+- **原创内容**（文档、分镜、文案、字幕、技能文档、图片，以及用本仓库制作的视频和音频）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，允许商用、改编和分享。分享时须注明「cube-lab by Ethan Sun」及项目来源，并附上许可链接。如有修改，须一并注明。
+- **第三方组件**适用各自的许可。随仓库附带的 three.js 采用 [MIT 许可证](videos/01-gods-number/assets/vendor/three/LICENSE)。
 
-可以学习、研究、修改、非商业地分享，分享时注明出处。**任何商业使用都不允许**，包括用作商业内容的素材、放进收费课程或产品。这是对本项目自有材料的概括，具体以 `LICENSE` 中对应许可为准。three.js 按 MIT 许可使用。严格说，这是“源码公开”，不是 OSI 定义的开源。详见 [LICENSE](LICENSE)。
+完整授权说明见 [LICENSE](LICENSE)。
 
 “Rubik's”是其所有者的注册商标。本项目与商标所有者无关，未获其授权；这个词只用于指称这种益智玩具。
 

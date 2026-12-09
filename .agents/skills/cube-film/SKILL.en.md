@@ -1,7 +1,7 @@
 ---
 name: cube-film
 description: Make Rubik's-cube films from code (HyperFrames + Three.js, no AI video model) — workflow from brief, storyboard, sample frames and sample clip to full film and render; the quality bar; known HyperFrames pitfalls (multiple entries, vertical safe zones, AAC true-peak guard, local fonts). Use before making or changing any film in cube-lab.
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 compatibility: Needs Node.js ≥22.19, FFmpeg and network access (HyperFrames 0.10.18 runs via npx and downloads headless Chrome on first run, and GSAP loads from a CDN). Any AI coding tool that can read files and run commands can use this skill. Models that can see images can check rendered frames themselves.
 metadata:
   project: cube-lab

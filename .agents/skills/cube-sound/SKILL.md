@@ -1,7 +1,7 @@
 ---
 name: cube-sound
 description: 用 numpy 给魔方作品合成配乐和音效：和画面共用一套时间点、每一步转动落在拍子上、同一 numpy 版本下逐字节可复现、交付前怎么量音量。做或改声音前使用。Synthesize music and sound effects with numpy, beat-locked to cube moves.
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 compatibility: 需要 Python 3 和 numpy（仓库根 requirements.txt）；量成片音量要 FFmpeg。不依赖任何特定的 AI 工具或模型。
 metadata:
   project: cube-lab

@@ -1,7 +1,7 @@
 ---
 name: cube-film
 description: 用代码做魔方视频（HyperFrames + Three.js，不用视频生成模型）：立项、分镜、样帧、样片、全片、渲染的流程，画面质量标准，HyperFrames 的已知坑（多入口、竖版安全区、AAC 真峰值、本机字体）。在 cube-lab 里新做或修改任何视频前使用。Make Rubik's-cube films from code with HyperFrames and Three.js — workflow, quality bar, known pitfalls.
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 compatibility: 需要 Node.js ≥22.19、FFmpeg、联网（HyperFrames 0.10.18 经 npx 运行，首次自动下载 headless Chrome；GSAP 走 CDN）。任何能读文件、跑命令的 AI 编程工具都能用；能看图的模型可以自己检查截帧。
 metadata:
   project: cube-lab

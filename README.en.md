@@ -6,7 +6,7 @@
 
 No AI video model is used. Every frame and every sound is computed by code that an AI wrote; every cube move on screen is real and checked by a script.
 
-> Source-available for **non-commercial use only**. See [License](#license).
+> Open-source code and openly licensed original content. Commercial use is permitted for both. See [License](#license).
 
 ## Works
 
@@ -112,10 +112,10 @@ Code comments are in Chinese.
 
 ## License
 
-- **Code**: [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
-- **Content** (docs, storyboards, captions, skills, images, and any video or audio rendered from this repo): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
-- Third-party files keep their own licenses (three.js: MIT).
+- **Original code** uses the [MIT License](https://opensource.org/license/mit), which allows commercial use, modification, and redistribution. Include the copyright and license notices when distributing copies or substantial portions of the code.
+- **Original content** (documentation, storyboards, narration, captions, skill documents, images, and video and audio produced from this repository) uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), which allows commercial use, adaptation, and sharing. When sharing, credit “cube-lab by Ethan Sun,” link to the project and the license, and indicate any changes you made.
+- **Third-party components** are subject to their own licenses. The bundled three.js files use the [MIT License](videos/01-gods-number/assets/vendor/three/LICENSE).
 
-You may learn from, study, modify and share it non-commercially, with attribution. **No commercial use of any kind**, including as material for commercial content or in paid courses or products. This summarizes the terms for the project's own materials. The applicable licenses in `LICENSE` govern their use. The MIT license governs use of three.js. Strictly speaking this is "source-available", not open source as defined by the OSI. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE) for the full licensing terms.
 
 "Rubik's" is a registered trademark of its owner. This project is not affiliated with, endorsed or sponsored by the trademark owner; the word is used only to describe the puzzle.

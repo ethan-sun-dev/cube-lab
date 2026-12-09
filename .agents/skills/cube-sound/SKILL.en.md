@@ -1,7 +1,7 @@
 ---
 name: cube-sound
 description: Synthesize music and sound effects for cube works with numpy. Covers a shared timeline with the picture, moves on the beat, byte-for-byte output with the same numpy version, and measuring levels before delivery. Use before making or changing sound.
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 compatibility: Needs Python 3 and numpy (requirements.txt at the repo root); FFmpeg to measure the rendered audio. Not tied to any particular AI tool or model.
 metadata:
   project: cube-lab

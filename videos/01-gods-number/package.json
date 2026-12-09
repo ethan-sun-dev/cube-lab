@@ -1,6 +1,7 @@
 {
   "name": "cube-lab-01-gods-number",
   "private": true,
+  "license": "(MIT AND CC-BY-4.0)",
   "type": "module",
   "scripts": {
     "sound": "python3 tools/sound.py",

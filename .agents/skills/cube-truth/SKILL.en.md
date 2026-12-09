@@ -1,7 +1,7 @@
 ---
 name: cube-truth
 description: Make cube works say true things and turn the cube for real — the cube state model cube.js (in scripts/), verifying a move sequence by script, fact-checking and how to write SOURCES.md, verified cube facts and common false claims. Use before writing captions or facts, animating cube moves, or writing solving or game logic.
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 compatibility: Code in scripts/ needs Node.js and three (npm i three). Not tied to any particular AI tool or model.
 metadata:
   project: cube-lab

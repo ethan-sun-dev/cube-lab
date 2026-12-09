@@ -1,7 +1,7 @@
 ---
 name: cube-truth
 description: 让魔方作品“说的对、拧的真”：魔方状态模型 cube.js（附在 scripts/）、用脚本验证一串转动、事实核查和 SOURCES.md 写法、已核实的魔方事实和常见错误说法。写字幕、做转动动画、写解法或游戏逻辑前使用。Rubik's-cube state model, move verification, verified facts and common false claims.
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 compatibility: scripts/ 里的代码需要 Node.js 和 three（npm i three）。不依赖任何特定的 AI 工具或模型。
 metadata:
   project: cube-lab

@@ -2,7 +2,7 @@
 
 [中文](AGENTS.md) | **English**
 
-A series about the Rubik's Cube made entirely by AI writing code: films, games, visualizations. Source-available for non-commercial use only (see `LICENSE`).
+A series about the Rubik's Cube made entirely by AI writing code: films, games, visualizations. Original code uses the MIT License and original content uses CC BY 4.0. Both allow commercial use (see `LICENSE`).
 
 ## For AI tools: read the skills first
 
