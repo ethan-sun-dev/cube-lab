@@ -43,7 +43,7 @@ rim.position.set(2, 5, -6);
 const fill = new THREE.DirectionalLight(0xffeece, 0.68);
 fill.position.set(5, 1, 5);
 scene.add(key, key.target, rim, fill);
-// 绕行时三盏灯和环境光跟着镜头转，地面高光始终落在标准机位的位置，暗场背景不被反光扫白。
+// 镜头绕开标准方位时，三盏灯和环境光跟着转，地面高光始终落在标准机位的位置，暗场背景不被反光扫白。
 const rig = [key, rim, fill].map(light => ({ light, home: light.position.clone() }));
 const up = new THREE.Vector3(0, 1, 0);
 // 竖版在更远机位用薄雾；地面延伸至完全入雾处，远端自然融入暗场。
@@ -161,23 +161,24 @@ function actionAt(t) {
 
 // 分画幅设置原点在画面中的位置、标准机距和特写机距。
 const framing = tall
-  ? { x: 0.465, y: 0.537, drop: 0.022, distance: 16.6, expanded: 22.6, close: 7.6 }
+  ? { x: 0.465, y: 0.575, drop: -0.016, distance: 15.0, play: 17.2, expanded: 22.6, close: 7.6 }
   : { x: 0.70, y: 0.505, drop: 0, distance: 10.9, expanded: 18.1, close: 6.2 };
+const homeAzimuth = 0.535, orbitLift = 0.21;
 function placeCamera(t, expansion) {
   const f = framing;
-  let az = 0.535, el = 0.44, d = mix(f.distance, f.expanded, expansion);
+  let az = homeAzimuth, el = 0.44, d = mix(f.distance, f.expanded, expansion);
   const focus = v3();
   // 竖版公式段在左侧为底面、顶面记号留白，进出两遍演示时平滑换机位。
   const inset = tall ? smooth((t - T.challenge) / (T.first - T.challenge)) *
     (1 - smooth((t - T.restored) / (T.shorter - T.restored))) : 0;
   const screenX = f.x + inset * 0.025;
-  d += 0.6 * inset;
+  if (tall) d += (f.play - f.distance) * inset;
   if (t < cue.expand) d += (1 - smooth(t / cue.expand)) * 1.65;
   // 绕到左后侧，回到标准方位；主角始终保持同一世界坐标。
-  const turn = t >= cue.orbit && t < T.notation ? -2 * Math.PI * smooth((t - cue.orbit) / (T.notation - cue.orbit)) : 0;
-  az += turn;
-  for (const { light, home } of rig) light.position.copy(home).applyAxisAngle(up, turn);
-  scene.environmentRotation.y = turn;
+  const orbit = t >= cue.orbit && t < T.notation ? (t - cue.orbit) / (T.notation - cue.orbit) : 0;
+  az -= 2 * Math.PI * smooth(orbit);
+  // 绕行时把镜头抬高约 12°，前后三排块上下错开，后排不被前排整块挡住；收拢完之前落回标准俯角。
+  el += orbitLift * smooth(orbit / 0.17) * (1 - smooth((orbit - 0.77) / 0.23));
   // 历史段慢慢绕向标准机位；另一局面的短弧在两次硬切处回到同一角度。
   const history = clamp((t - T.winter) / (T.other - T.winter));
   let zoom = 1;
@@ -191,6 +192,10 @@ function placeCamera(t, expansion) {
   } else if (t >= T.return) {
     zoom += 0.105 * (1 - smooth((t - T.return) / (T.question - T.return)));
   }
+  // 镜头偏离标准方位多少，三盏灯和环境光就跟着转多少，地面高光不扫进画面。
+  const swing = az - homeAzimuth;
+  for (const { light, home } of rig) light.position.copy(home).applyAxisAngle(up, swing);
+  scene.environmentRotation.y = swing;
   // 缓推围绕画面中的主角，只放大摄影机画面，字幕和最短步数标记留在原位。
   canvas.style.transformOrigin = `${f.x * 100}% ${f.y * 100}%`;
   canvas.style.transform = zoom === 1 ? "none" : `scale(${zoom})`;
@@ -204,7 +209,7 @@ function placeCamera(t, expansion) {
   camera.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
     .multiplyScalar(d).add(focus);
   camera.lookAt(focus);
-  // 竖版拆开后整体下移一点，给上方的数量列表和图例留出空隙。
+  // 竖版整体偏下，把魔方下方的空画面分一些到上方；拆开后的爆炸图更高，往回收一点。
   const screenY = f.y + f.drop * expansion;
   camera.zoom = pushAt(t);
   camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - screenY), W, H);
@@ -253,7 +258,7 @@ function turnGuide(move, progress) {
 }
 // 两遍演示锁机位，每个面的记号整手固定在该层扫过的轮廓外，竖版另排。
 const badgeAnchors = tall
-  ? { U: [155, 1002], D: [170, 1222], F: [545, 697], B: [775, 667], L: [235, 712], R: [595, 687] }
+  ? { U: [155, 1075], D: [150, 1229], F: [545, 770], B: [775, 740], L: [235, 785], R: [595, 760] }
   : { U: [1795, 540], D: [1620, 1015], F: [1330, 130], B: [1665, 105], L: [820, 710], R: [1435, 115] };
 function drawLabels(t, action) {
   const notation = t >= T.notation && t < T.challenge;

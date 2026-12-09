@@ -82,15 +82,18 @@ export function updateCopy(t, index, example, group) {
   if (t < T.notation) {
     const state = t < cue.flipCut ? tr("还原态", "Solved") : tr("超级翻转", "Superflip");
     if (t < cue.flipCut) return title(diagram + "  /  " + state, edge, tr("白贴纸朝顶，绿贴纸朝前。", "White faces up. Green faces front."));
-    return title(diagram + "  /  " + state, edge, t < cue.orbit
-      ? tr("只有 12 条棱翻了面。", "Only the twelve edges are flipped.")
-      : tr("角块朝向照旧，\n中心还在各自的面上。", "The corners keep their orientation.\nThe centers stay on their faces."));
+    // 绕行时白绿棱会转到背面，小标题换成说整组棱。
+    if (t < cue.orbit) return title(diagram + "  /  " + state, edge, tr("只有 12 条棱翻了面。", "Only the twelve edges are flipped."));
+    return title(diagram + "  /  " + state, tr("翻面的棱", "Flipped edges"),
+      tr("角块朝向照旧，\n中心还在各自的面上。", "The corners keep their orientation.\nThe centers stay on their faces."));
   }
   if (t < T.challenge) {
     if (!example) return title(tr("转面记号", "Face notation"), "",
       tr("顶 U · 底 D　左 L · 右 R\n前 F · 后 B", "Top U · Bottom D\nLeft L · Right R · Front F · Back B"));
-    return title(tr("1 步", "1 move"), example.name, moveCaption(example, en) +
-      (example.name !== "R2" ? "" : tr("。\n三种各算一步。", ".\nEach counts as one move.")));
+    // 最后一例先空出第二行，R2 停住的那一刻才落「三种各算一步」，上面的字不跳动。
+    const settled = t >= cue.examplesStart.at(-1) + cue.exampleDuration;
+    return title(tr("1 步", "1 move"), example.name, moveCaption(example, en) + (example.name !== "R2" ? ""
+      : settled ? tr("。\n三种各算一步。", ".\nEach counts as one move.") : "\n\u00a0"));
   }
   if (t < T.first) return title("", "", tr("只靠转面，能让 12 条棱\n都在原位翻面吗？", "Can face turns flip\nall twelve edges in place?"));
   if (t < T.shorter) return title(diagram + "  /  " + edge, t < cue.compareFlipped || t >= cue.compareRestored
