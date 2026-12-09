@@ -25,6 +25,6 @@
 
 | Timestamp in all three versions | What to inspect |
 | --- | --- |
-| 8.10 s | The exploded view carries the “Diagram” label. Bright gold outlines with a soft glow trace the 12 edges. The 8 corners and 6 centers are dimmed and slightly desaturated. The highlighted “12 flipped edges · 2 stickers each” row appears with the legend “Gold = flipped edges.” |
+| 8.10 s | The exploded view carries the “Diagram” label. Gold outlines with a soft glow mark edges with visible stickers and stop at foreground pieces. Edge stickers keep their original colors. The 8 corners and 6 centers are dimmed enough to keep their colors recognizable. The highlighted “12 flipped edges · 2 stickers each” row appears with the legend “Gold = flipped edges.” |
 | 36.55 s | Pass 1, move 4, B. Clockwise as viewed from outside the back face. The visible side-band arrow, sequence highlight, counter and subtitle identify the same move. |
 | 78.80 s | Both stickers of the white–green edge are in frame. Compare white facing front, green facing up and the dark seam between them. |

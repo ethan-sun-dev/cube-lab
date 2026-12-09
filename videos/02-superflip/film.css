@@ -61,5 +61,6 @@ html:lang(en) .portrait #copy.shorter { top: 320px; }
 html:lang(en) .portrait #copy.shorter #headline { font-size: 65px; }
 #edge-legend { position: absolute; top: 100%; left: 0; margin-top: 18px; white-space: nowrap;
   color: #ffd153; font: 600 30px/1.2 "SF Hei", "Helvetica Neue", sans-serif; }
-.portrait #inventory { position: static; }
-.portrait #edge-legend { top: auto; bottom: 100%; margin: 0 0 5px; font-size: 28px; }
+.portrait #copy:has(#inventory:not([hidden])) { top: 304px; }
+.portrait #inventory { margin-top: 12px; }
+.portrait #edge-legend { margin-top: 6px; font-size: 28px; }

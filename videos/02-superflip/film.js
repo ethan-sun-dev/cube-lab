@@ -86,18 +86,18 @@ const groupRim = new THREE.TubeGeometry(stickerRim, 120, 0.017, 8, true);
 const gold = new THREE.MeshBasicMaterial({ color: 0xffca64, toneMapped: false });
 // 只在爆炸图点亮十二条棱时压低角块和中心块的反光与贴纸饱和度。
 const mutedBody = bodyMat.clone();
-mutedBody.roughness = 0.85;
-mutedBody.clearcoat = 0.08;
-mutedBody.envMapIntensity = 0.24;
-mutedBody.color.multiplyScalar(0.25);
+mutedBody.roughness = 0.55;
+mutedBody.clearcoat = 0.28;
+mutedBody.envMapIntensity = 0.62;
+mutedBody.color.multiplyScalar(0.62);
 const mutedTiles = Object.fromEntries(Object.entries(tiles).map(([face, material]) => {
   const muted = material.clone();
   const { r, g, b } = muted.color;
   const gray = new THREE.Color().setScalar(0.2126 * r + 0.7152 * g + 0.0722 * b);
-  muted.color.lerp(gray, 0.30).multiplyScalar(0.14);
-  muted.roughness = 0.75;
-  muted.clearcoat = 0.06;
-  muted.envMapIntensity = 0.25;
+  muted.color.lerp(gray, 0.045).multiplyScalar(0.25);
+  muted.roughness = 0.45;
+  muted.clearcoat = 0.27;
+  muted.envMapIntensity = 0.65;
   return [face, muted];
 }));
 const brightTiles = Object.fromEntries(Object.entries(tiles).map(([face, material]) => {
@@ -276,7 +276,7 @@ function renderAt(t) {
     (t >= T.restored && t < T.winter) || t >= cue.firstProof;
   const detailRim = (t >= T.shorter && t < T.winter) || t >= cue.firstProof ? closeRim : edgeRim;
   for (const [face, material] of Object.entries(tiles)) {
-    material.color.setHex(colors[face]).multiplyScalar(group >= 0 ? 0.38 : locateEdge ? 0.68 : 1);
+    material.color.setHex(colors[face]).multiplyScalar(group >= 0 && !showFlippedEdges ? 0.38 : locateEdge ? 0.68 : 1);
   }
   for (const [k, c] of cubies.entries()) {
     const pose = poseAt(a.keys, a.seq, a.i, a.p, k);
@@ -287,8 +287,9 @@ function renderAt(t) {
     c.body.material = muted ? mutedBody : bodyMat;
     const edge = c.whiteGreen && locateEdge;
     for (const { tile, face, outline } of c.stickers) {
-      tile.material = selected || edge ? brightTiles[face] : muted ? mutedTiles[face] : tiles[face];
-      outline.visible = (selected && !showFlippedEdges) || edge;
+      const accentSticker = (selected && !showFlippedEdges) || edge;
+      tile.material = muted ? mutedTiles[face] : accentSticker ? brightTiles[face] : tiles[face];
+      outline.visible = accentSticker;
       outline.geometry = selected ? groupRim : detailRim;
     }
   }
