@@ -1,6 +1,30 @@
 // 爆炸图的棱块轮廓。先画可见块的编号，再按像素距离着色；两块棱前后相邻也能分开。
+// 看得到贴纸的棱用亮金实线；两张贴纸都背向镜头的棱用细而暗的金色虚线勾出整块，十二条都数得到。
 // 此段相机、拆件位置、局面均固定，第一次跳到该段时计算一次遮罩即可。
 import * as THREE from "three";
+
+// 整块在画面上的外轮廓：把圆角块和贴纸的顶点投到屏幕，取凸包（圆角盒是凸的）。
+function silhouette(cubie, camera, width, height) {
+  const points = [], v = new THREE.Vector3();
+  for (const mesh of [cubie.body, ...cubie.stickers.map(s => s.tile)]) {
+    const position = mesh.geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).project(camera);
+      points.push([(v.x + 1) * width / 2, (1 - v.y) * height / 2]);
+    }
+  }
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const hull = [];
+    for (const p of list) {
+      while (hull.length > 1 && turn(hull.at(-2), hull.at(-1), p) <= 0) hull.pop();
+      hull.push(p);
+    }
+    return hull.slice(0, -1);
+  };
+  return [...half(points), ...half(points.reverse())];
+}
 
 export function explodedOutline(renderer, camera, cubies) {
   const { width, height } = renderer.domElement;
@@ -61,7 +85,7 @@ export function explodedOutline(renderer, camera, cubies) {
     target.dispose();
     material.dispose();
 
-    // 两张贴纸都藏在后面时，裸露的黑色背面不单独套一个容易误读的空框。
+    // 两张贴纸都藏在后面的棱只露出黑色背面，不套亮金实框，留给下面的虚线。
     const visibleEdges = new Set();
     for (let i = 0; i < pixels.length; i += 4) {
       if (pixels[i + 3] && edges.has(pixels[i])) visibleEdges.add(pixels[i]);
@@ -98,6 +122,54 @@ export function explodedOutline(renderer, camera, cubies) {
         const dest = (sy * width + sx) * 4;
         if (pixels[dest] && pixels[dest] !== id && depth(dest) <= depth(i)) continue;
         const j = ((height - 1 - sy) * width + sx) * 4;
+        if (alpha <= rgba[j + 3]) continue;
+        rgba[j] = 255; rgba[j + 1] = 203; rgba[j + 2] = 38; rgba[j + 3] = alpha;
+      }
+    }
+    // 背面的棱：沿整块外轮廓画虚线，不加柔光。露在外面的一段较亮，穿过前景块的一段更淡，读作“在后面”。
+    const scratch = document.createElement("canvas");
+    scratch.width = width;
+    scratch.height = height;
+    const pen = scratch.getContext("2d", { willReadFrequently: true });
+    pen.strokeStyle = "#fff";
+    pen.lineWidth = 4;
+    pen.lineCap = "round";
+    pen.lineJoin = "round";
+    const center = new THREE.Vector3();
+    for (const [k, cubie] of cubies.entries()) {
+      const id = k + 1;
+      if (!edges.has(id) || visibleEdges.has(id)) continue;
+      const hull = silhouette(cubie, camera, width, height);
+      // 虚线周期按周长取整，首尾相接处不留半截。
+      const length = hull.reduce((sum, p, i) => {
+        const q = hull[(i + 1) % hull.length];
+        return sum + Math.hypot(q[0] - p[0], q[1] - p[1]);
+      }, 0);
+      const period = length / Math.round(length / 21);
+      pen.clearRect(0, 0, width, height);
+      pen.setLineDash([period * 0.6, period * 0.4]);
+      pen.beginPath();
+      hull.forEach(([x, y], i) => i ? pen.lineTo(x, y) : pen.moveTo(x, y));
+      pen.closePath();
+      pen.stroke();
+      const xs = hull.map(p => p[0]), ys = hull.map(p => p[1]);
+      const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 4), y0 = Math.max(0, Math.floor(Math.min(...ys)) - 4);
+      const x1 = Math.min(width, Math.ceil(Math.max(...xs)) + 4), y1 = Math.min(height, Math.ceil(Math.max(...ys)) + 4);
+      // 露出来的黑色背面铺一层很淡的金色，框里不是空的。
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const j = (y * width + x) * 4;
+        if (pixels[((height - 1 - y) * width + x) * 4] !== id || rgba[j + 3]) continue;
+        rgba[j] = 255; rgba[j + 1] = 203; rgba[j + 2] = 38; rgba[j + 3] = 34;
+      }
+      const dash = pen.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      const own = 255 * -center.setFromMatrixPosition(cubie.node.matrixWorld).applyMatrix4(camera.matrixWorldInverse).z;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const coverage = dash[((y - y0) * (x1 - x0) + (x - x0)) * 4 + 3];
+        if (!coverage) continue;
+        const i = ((height - 1 - y) * width + x) * 4;
+        const covered = pixels[i] && pixels[i] !== id && depth(i) < own;
+        const alpha = Math.round(coverage * (covered ? 0.3 : 0.95));
+        const j = (y * width + x) * 4;
         if (alpha <= rgba[j + 3]) continue;
         rgba[j] = 255; rgba[j + 1] = 203; rgba[j + 2] = 38; rgba[j + 3] = alpha;
       }

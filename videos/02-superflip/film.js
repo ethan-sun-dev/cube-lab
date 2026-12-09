@@ -153,8 +153,8 @@ function actionAt(t) {
 
 // 分画幅设置原点在画面中的位置、标准机距和特写机距。
 const framing = tall
-  ? { x: 0.465, y: 0.537, distance: 16.6, expanded: 22.6, close: 7.6 }
-  : { x: 0.70, y: 0.505, distance: 10.9, expanded: 18.1, close: 6.2 };
+  ? { x: 0.465, y: 0.537, drop: 0.022, distance: 16.6, expanded: 22.6, close: 7.6 }
+  : { x: 0.70, y: 0.505, drop: 0, distance: 10.9, expanded: 18.1, close: 6.2 };
 function placeCamera(t, expansion) {
   const f = framing;
   let az = 0.535, el = 0.44, d = mix(f.distance, f.expanded, expansion);
@@ -195,7 +195,8 @@ function placeCamera(t, expansion) {
   camera.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
     .multiplyScalar(d).add(focus);
   camera.lookAt(focus);
-  camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - f.y), W, H);
+  // 竖版拆开后整体下移一点，给上方的数量列表和图例留出空隙。
+  camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - f.y - f.drop * expansion), W, H);
   camera.updateMatrixWorld();
 }
 const screen = point => {
@@ -270,7 +271,8 @@ function drawLabels(t, action) {
 function renderAt(t) {
   const a = actionAt(t);
   const expand = smooth((t - cue.expand) / 2.3) * (1 - smooth((t - cue.reassemble) / (T.notation - cue.reassemble)));
-  const group = t >= cue.counts && t < T.reveal ? Math.floor(3 * (t - cue.counts) / (T.reveal - cue.counts)) : -1;
+  // 角块、棱、中心三组的起点各自给定：棱这一组要留够时间读图例、数金边。
+  const group = t < T.reveal ? cue.groups.findLastIndex(at => at <= t) : -1;
   const showFlippedEdges = group === 1;
   const locateEdge = (t >= T.reveal && t < T.notation) ||
     (t >= T.restored && t < T.winter) || t >= cue.firstProof;

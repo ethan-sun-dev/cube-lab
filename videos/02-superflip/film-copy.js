@@ -31,7 +31,7 @@ const rows = groupCounts.map(([count, caption]) => {
 
 const edgeLegend = document.createElement("p");
 edgeLegend.id = "edge-legend";
-edgeLegend.textContent = tr("金色 = 翻面的棱", "Gold = flipped edges");
+edgeLegend.textContent = tr("金色 = 翻面的棱 · 虚线在背后", "Gold = flipped edges · dashed = behind");
 inventory.append(edgeLegend);
 
 function title(label = "", headline = "", caption = "") {

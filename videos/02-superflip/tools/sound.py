@@ -94,8 +94,7 @@ for t in CUE["examplesStart"]:
     put(FX, click(CUE["exampleDuration"]), t, 0.57, 0.1)
 for t in (CUE["expand"], CUE["reassemble"]):
     put(FX, swell(1.5, 240, 5200), t, 0.49)
-for j in range(3):
-    t = CUE["counts"] + j * (T["reveal"] - CUE["counts"]) / 3
+for j, t in enumerate(CUE["groups"]):
     put(FX, tone(scale[j], 0.36, d=10), t, 0.12)
 for j in range(FILM["moves"]):
     t = CUE["rewind"] + j * (CUE["ready"] - CUE["rewind"]) / FILM["moves"]
