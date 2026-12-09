@@ -6,7 +6,7 @@
 
 No AI video model is used. Every frame and every sound is computed by code that an AI wrote; every cube move on screen is real and checked by a script.
 
-> Source-available for **learning and research only. No commercial use.** See [License](#license).
+> Source-available for **non-commercial use only**. See [License](#license).
 
 ## Works
 
@@ -116,6 +116,6 @@ Code comments are in Chinese.
 - **Content** (docs, storyboards, captions, skills, images, and any video or audio rendered from this repo): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
 - Third-party files keep their own licenses (three.js: MIT).
 
-You may learn from, study, modify and share it non-commercially, with attribution. **No commercial use of any kind**, including as material for commercial content or in paid courses or products. Strictly speaking this is "source-available", not open source as defined by the OSI. See [LICENSE](LICENSE).
+You may learn from, study, modify and share it non-commercially, with attribution. **No commercial use of any kind**, including as material for commercial content or in paid courses or products. This summarizes the terms for the project's own materials. The applicable licenses in `LICENSE` govern their use. The MIT license governs use of three.js. Strictly speaking this is "source-available", not open source as defined by the OSI. See [LICENSE](LICENSE).
 
 "Rubik's" is a registered trademark of its owner. This project is not affiliated with, endorsed or sponsored by the trademark owner; the word is used only to describe the puzzle.
