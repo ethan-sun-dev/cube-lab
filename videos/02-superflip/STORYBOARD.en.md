@@ -4,7 +4,7 @@
 
 115 seconds, without narration. Follow one cube, with white on top, green in front and red on the right. Landscape places the cube on the right and the captions and sequence on the left. Portrait uses its own camera distance and places the text above the cube. The arrow follows the turning layer. All three versions share cuts and sound cues.
 
-The picture may hard-cut. The text never does. Times in the table are when a line starts to appear. A caption fades in over 0.3 s while rising 8 px into place, and fades out over the 0.2 s before the next one. Move prompts stay too briefly for that, so each overlaps the next. A new label cross-fades with the old one in place over 0.3 s. A headline fades in over 0.35 s while rising 10 px. The plate and text color of the current move in the sequence tint over 0.15 s, and the counter jumps. The piece counts and the legend fade in and out. The three blocks of the end cards use the same set.
+The picture may hard-cut. The text never does. Times in the table are when a line starts to appear. A caption fades in over 0.3 s while rising 8 px into place, and fades out over the 0.2 s before the next one. Move prompts stay too briefly for that, so each overlaps the next. A new label cross-fades with the old one in place over 0.3 s. A headline fades in over 0.35 s while rising 10 px. The plate and text color of the current move in the sequence tint over 0.15 s, and the counter jumps. The piece counts and the legend fade in and out. The two blocks of the end cards use the same set.
 
 | Time (s) | Camera and movement | Action | Captions and notation | Music and sound |
 | --- | --- | --- | --- | --- |

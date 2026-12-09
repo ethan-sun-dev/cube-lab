@@ -186,13 +186,13 @@ for (name, start), end in zip(T.items(), list(T.values())[1:]):
     print(f"{name:10} {start:>6.2f}–{end:<6.2f} peak {np.abs(part).max():.3f}  rms {rms(part):.3f}")
 
 # 片尾单独一条。正片停在没落定的和弦上，片尾接着走四级、五级，最后落回主和弦。
-# 三块字升起时各一声清亮的音，时间和换和弦的位置都读 film-data.json 的 end。音量用正片的同一个倍数，两段接得上。
+# 两块字出现时各一声清亮的音，时间和换和弦的位置都读 film-data.json 的 end。音量用正片的同一个倍数，两段接得上。
 END = FILM["end"]
 CREDITS = np.zeros((2, round(END["total"] * SR)))
 to_five, home = END["chord"]
 bed(0, to_five, loop=("F",), arp=0.06, bus=CREDITS)
 bed(to_five, home, loop=("G",), arp=0.06, bus=CREDITS)
-for t, name in zip(END["rise"], ("C5", "F5", "A5")):
+for t, name in zip(END["rise"], ("F5", "A5")):
     put(CREDITS, bell(name, 0.9), t, 0.09)
 put(CREDITS, pad([hz(n) for n in ("C4", "E4", "G4", "C5")], END["total"] - home), home, 0.02)
 put(CREDITS, bass("C3"), home, 0.10)

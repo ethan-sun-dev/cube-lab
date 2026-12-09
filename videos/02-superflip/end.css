@@ -1,7 +1,5 @@
 /* 片尾三个入口共用，接在 film.css 后面。横版魔方在左、字靠右；竖版魔方在上、字在下面居中。 */
 .credit { position: absolute; opacity: 0; white-space: nowrap; }
-.credit h2 { color: #f2bf76; font: 600 28px/1 "SF Hei", "Helvetica Neue", sans-serif; letter-spacing: .12em; }
-#refs p { margin-top: 18px; color: #c9d3d8; font: 600 28px/1 "SF Hei", "Helvetica Neue", sans-serif; }
 #claim p { color: #c9d3d8; font: 600 40px/1 "SF Hei", "Helvetica Neue", sans-serif; }
 #claim .big { margin: 26px 0 28px; color: #f8f3e8; font: 900 112px/1 "SF Song", Georgia, serif; }
 #who { color: #f8f3e8; font: 600 48px/1 "SF Hei", "Helvetica Neue", sans-serif; }
@@ -9,18 +7,14 @@
 #shade { position: absolute; inset: 0; }
 .wide #shade { background: linear-gradient(270deg, rgba(6,12,20,.9), rgba(6,12,20,.72) 34%, transparent 60%); }
 .wide .credit { right: 130px; text-align: right; }
-.wide #refs { top: 150px; }
-.wide #claim { top: 430px; }
-.wide #who { bottom: 150px; }
-/* 竖版的字都在 y 288–1248 之间；y 840 以下每行不超过 480 宽，所以声明和落款的字号按这个宽度定。 */
+.wide #claim { top: 356px; }
+.wide #who { top: 676px; }
+/* 竖版的字都在 y 288–1248 之间。大字在 y 840 以上，安全区是 x 120–888，居中的一行最宽 696；y 840 以下每行不超过 480 宽，声明的末行和落款按这个宽度定字号。 */
 .portrait #shade { background: linear-gradient(180deg, rgba(6,12,20,.8), transparent 13%, transparent 27%, rgba(6,12,20,.88) 35%, rgba(6,12,20,.93)); }
 .portrait .credit { left: 0; width: 1080px; text-align: center; }
-.portrait #refs { top: 640px; }
-.portrait #refs p { margin-top: 14px; }
-.portrait #claim { top: 876px; }
-.portrait #claim p { font-size: 30px; }
-.portrait #claim .big { margin: 18px 0 22px; font-size: 72px; }
-.portrait #who { top: 1096px; font-size: 44px; }
-html:lang(en) .credit h2 { letter-spacing: .2em; }
-html:lang(en) #refs p, html:lang(en) #claim p, html:lang(en) #who { font-family: "Helvetica Neue", sans-serif; font-weight: 500; }
+.portrait #claim { top: 660px; }
+.portrait #claim p { font-size: 36px; }
+.portrait #claim .big { margin: 22px 0 26px; font-size: 94px; }
+.portrait #who { top: 970px; font-size: 48px; }
+html:lang(en) #claim p, html:lang(en) #who { font-family: "Helvetica Neue", sans-serif; font-weight: 500; }
 html:lang(en) #claim .big { font-family: Georgia, serif; font-weight: 700; letter-spacing: -.02em; }
