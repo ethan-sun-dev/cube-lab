@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- 封面方案 1（横版 1920×1080）：拆开的超级翻转，12 条翻面的棱勾着金边（正片 8.1 秒），配上标题。只截一帧，不渲染成视频。
+     这个文件里的路径都从视频目录算起。六张封面一起截：bash tools/covers.sh <输出目录> -->
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>超级翻转 · 封面方案 1</title>
+  <link rel="stylesheet" href="film.css">
+  <link rel="stylesheet" href="cover.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/build/three.module.js", "three/addons/": "./assets/vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <main id="root" class="wide cover" data-composition-id="cover-1" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <canvas id="stage" width="1920" height="1080" data-shot="h" data-at="8.1" data-layout-allow-overflow></canvas>
+    <div id="scrim"></div>
+    <section id="pitch">
+      <p class="kicker">三阶魔方 · 超级翻转</p>
+      <h1>全在原位<br>却没<em>还原</em></h1>
+      <p class="sub">12 条棱，全都翻了面</p>
+    </section>
+  </main>
+  <script type="module" src="film.js"></script>
+</body>
+</html>

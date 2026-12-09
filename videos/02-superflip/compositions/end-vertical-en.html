@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- 英文竖版片尾（1080×1920，8 秒）：end-vertical.html 的英文版，版面一样，只换了字。英文落款用 Ethan Sun。
+     画面借正片 2.9 秒的超级翻转（film.js 的静帧模式），字的出现时间读 film-data.json 的 end，声音是 assets/end.wav。
+     这个文件里的路径都从视频目录算起。渲染（在视频目录下）：npm run render:end-v-en -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <title>Superflip · End credits</title>
+  <link rel="stylesheet" href="film.css">
+  <link rel="stylesheet" href="end.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/build/three.module.js", "three/addons/": "./assets/vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <main id="root" class="portrait" data-composition-id="end-vertical-en" data-start="0" data-duration="8" data-width="1080" data-height="1920">
+    <canvas id="stage" width="1080" height="1920" data-shot="v" data-at="2.9" data-x="0.5" data-y="0.185" data-zoom="0.6" data-push="0.006" data-layout-allow-overflow></canvas>
+    <div id="shade"></div>
+    <section id="refs" class="credit">
+      <h2>SOURCES</h2>
+        <p>Dik T. Winter · Cube-Lovers post (May 1992)</p>
+        <p>Michael Reid · Cube-Lovers posts (1995, 1997)</p>
+        <p>cube20.org · known 20-move positions (July 2025)</p>
+        <p>Rokicki et al. · paper (2013)</p>
+    </section>
+    <section id="claim" class="credit">
+      <p>Every frame, note and sound was</p>
+      <p class="big">Coded by AI</p>
+      <p>No AI video model used</p>
+    </section>
+    <p id="who" class="credit">Ethan Sun</p>
+    <div id="fade"></div>
+    <audio id="sound" class="clip" src="assets/end.wav" data-start="0" data-duration="8" data-track-index="1" data-volume="1"></audio>
+  </main>
+  <script type="module" src="film.js"></script>
+  <script type="module" src="end.js"></script>
+</body>
+</html>

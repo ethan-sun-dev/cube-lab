@@ -1,4 +1,5 @@
-"""80 BPM，一拍三份（每份 0.25 秒）。两遍 20 手共用拍长与落拍时间，段落起点都落在这张格子上；立体声音乐和机械音效分轨合成。"""
+"""80 BPM，一拍三份（每份 0.25 秒）。两遍 20 手共用拍长与落拍时间，段落起点都落在这张格子上；立体声音乐和机械音效分轨合成。
+生成 assets/sound.wav（正片，三版共用）和 assets/end.wav（片尾，三版共用）。"""
 import json
 from pathlib import Path
 import wave
@@ -16,8 +17,9 @@ rng = np.random.default_rng(202)
 
 def put(bus, sig, t, gain=1.0, pan=0.0):
     i = int(round(t * SR))
-    if i >= N or i < 0: return
-    sig = sig[: N - i] * gain
+    n = bus.shape[1]
+    if i >= n or i < 0: return
+    sig = sig[: n - i] * gain
     bus[0, i:i + len(sig)] += sig * (1 - max(0, pan))
     bus[1, i:i + len(sig)] += sig * (1 + min(0, pan))
 
@@ -102,18 +104,18 @@ CHORDS = {
 LOOP = ("C", "F", "C/E", "G")
 
 
-def bed(start, end, loop=LOOP, arp=0.075, low=0.10, air=0.016, swing=True, low_from=0):
+def bed(start, end, loop=LOOP, arp=0.075, low=0.10, air=0.016, swing=True, low_from=0, bus=MUS):
     """从 start 起每 4 拍换一个和弦：垫底和弦、每两拍一个低音、每拍第 1 份和第 3 份各一个分解和弦音。"""
     for b, t0 in enumerate(np.arange(start, end, BAR)):
         root, chord, notes = (part.split() for part in CHORDS[loop[b % len(loop)]])
-        put(MUS, pad([hz(n) for n in chord], min(end, t0 + BAR) - t0), t0, air)
+        put(bus, pad([hz(n) for n in chord], min(end, t0 + BAR) - t0), t0, air)
         for k in range(4):
             t = t0 + k * BEAT
             if t >= end: break
             pan = 0.15 if k % 2 else -0.15
-            if b >= low_from and k % 2 == 0: put(MUS, bass(root[0]), t, low)
-            put(MUS, mallet(notes[2 * k]), t, arp, pan)
-            if swing and t + 2 * PULSE < end: put(MUS, mallet(notes[2 * k + 1]), t + 2 * PULSE, arp * 0.7, -pan)
+            if b >= low_from and k % 2 == 0: put(bus, bass(root[0]), t, low)
+            put(bus, mallet(notes[2 * k]), t, arp, pan)
+            if swing and t + 2 * PULSE < end: put(bus, mallet(notes[2 * k + 1]), t + 2 * PULSE, arp * 0.7, -pan)
 
 
 # 两遍演示：每手起手处一个旋律音，每四手换一个和弦。第一遍停在九度音上，第二遍落回主音。
@@ -166,12 +168,39 @@ for t, names in ((T["restored"], ("C5", "E5", "G5", "C6")), (CUE["minimum"], ("G
     for k, name in enumerate(names):
         put(MUS, bell(name), t + k * PULSE / 2, 0.12)
 
+def save(name, mix):
+    with wave.open(str(ROOT / "assets" / name), "wb") as output:
+        output.setparams((2, 2, SR, mix.shape[1], "NONE", "not compressed"))
+        output.writeframes((mix.T * 32767).astype("<i2").tobytes())
+
+def rms(part):
+    return np.sqrt((part ** 2).mean())
+
 mix = np.tanh((MUS + FX) * 1.6)
 mix[:, -SR:] *= np.linspace(1, 0, SR)
-mix *= 0.86 / np.abs(mix).max()   # 采样峰值约 -1.3 dBFS，真峰值留在 -1 dBTP 以下
-with wave.open(str(ROOT / "assets/sound.wav"), "wb") as output:
-    output.setparams((2, 2, SR, N, "NONE", "not compressed"))
-    output.writeframes((mix.T * 32767).astype("<i2").tobytes())
+level = 0.86 / np.abs(mix).max()   # 采样峰值约 -1.3 dBFS，真峰值留在 -1 dBTP 以下
+mix *= level
+save("sound.wav", mix)
 for (name, start), end in zip(T.items(), list(T.values())[1:]):
     part = mix[:, round(start * SR):round(end * SR)]
-    print(f"{name:10} {start:>6.2f}–{end:<6.2f} peak {np.abs(part).max():.3f}  rms {np.sqrt((part ** 2).mean()):.3f}")
+    print(f"{name:10} {start:>6.2f}–{end:<6.2f} peak {np.abs(part).max():.3f}  rms {rms(part):.3f}")
+
+# 片尾单独一条。正片停在没落定的和弦上，片尾接着走四级、五级，最后落回主和弦。
+# 三块字升起时各一声清亮的音，时间和换和弦的位置都读 film-data.json 的 end。音量用正片的同一个倍数，两段接得上。
+END = FILM["end"]
+CREDITS = np.zeros((2, round(END["total"] * SR)))
+to_five, home = END["chord"]
+bed(0, to_five, loop=("F",), arp=0.06, bus=CREDITS)
+bed(to_five, home, loop=("G",), arp=0.06, bus=CREDITS)
+for t, name in zip(END["rise"], ("C5", "F5", "A5")):
+    put(CREDITS, bell(name, 0.9), t, 0.09)
+put(CREDITS, pad([hz(n) for n in ("C4", "E4", "G4", "C5")], END["total"] - home), home, 0.02)
+put(CREDITS, bass("C3"), home, 0.10)
+for k, name in enumerate(("C5", "E5", "G5", "C6")):
+    put(CREDITS, bell(name), home + k * PULSE / 2, 0.11)
+credits = np.tanh(CREDITS * 1.6) * level
+fade = int(1.5 * SR)
+credits[:, -fade:] *= np.linspace(1, 0, fade)
+save("end.wav", credits)
+print(f"end.wav    {0:>6.2f}–{END['total']:<6.2f} peak {np.abs(credits).max():.3f}  rms {rms(credits):.3f}"
+      f"（前 3 秒 rms {rms(credits[:, :3 * SR]):.3f}，正片最后 3 秒 rms {rms(mix[:, -3 * SR:]):.3f}）")

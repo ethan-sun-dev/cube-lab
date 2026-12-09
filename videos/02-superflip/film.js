@@ -6,11 +6,16 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { statesAfter, poseAt } from "./cube.js";
 import film from "./film-data.json" with { type: "json" };
 import { SEQ, OTHER, EXAMPLES } from "./film-sequence.js";
-import { updateCopy } from "./film-copy.js";
 
 const { T, cue } = film;
 const canvas = document.getElementById("stage");
 const W = canvas.width, H = canvas.height, tall = canvas.dataset.shot === "v";
+// 片尾和封面借正片的某一刻当画面：画布上的 data-at 是正片里的时间，data-x、data-y 是魔方在画面里的位置（0–1），
+// data-zoom 是放大倍数，data-push 是每秒再推近多少。没有 data-at 就是正片，live 是本入口自己的时间。
+const hold = canvas.dataset.at === undefined ? null : canvas.dataset;
+let live = 0;
+// 没有字幕区的入口不加载字幕。
+const { updateCopy } = document.getElementById("copy") ? await import("./film-copy.js") : { updateCopy() {} };
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => { const u = clamp(v); return u * u * (3 - 2 * u); };
@@ -171,7 +176,7 @@ function placeCamera(t, expansion) {
   // 竖版公式段在左侧为底面、顶面记号留白，进出两遍演示时平滑换机位。
   const inset = tall ? smooth((t - T.challenge) / (T.first - T.challenge)) *
     (1 - smooth((t - T.restored) / (T.shorter - T.restored))) : 0;
-  const screenX = f.x + inset * 0.025;
+  const screenX = hold?.x ? +hold.x : f.x + inset * 0.025;
   if (tall) d += (f.play - f.distance) * inset;
   if (t < cue.expand) d += (1 - smooth(t / cue.expand)) * 1.65;
   // 绕到左后侧，回到标准方位；主角始终保持同一世界坐标。
@@ -210,8 +215,8 @@ function placeCamera(t, expansion) {
     .multiplyScalar(d).add(focus);
   camera.lookAt(focus);
   // 竖版整体偏下，把魔方下方的空画面分一些到上方；拆开后的爆炸图更高，往回收一点。
-  const screenY = f.y + f.drop * expansion;
-  camera.zoom = pushAt(t);
+  const screenY = hold?.y ? +hold.y : f.y + f.drop * expansion;
+  camera.zoom = pushAt(t) * (hold ? (+hold.zoom || 1) * (1 + (+hold.push || 0) * live) : 1);
   camera.setViewOffset(W, H, W * (0.5 - screenX), H * (0.5 - screenY), W, H);
   camera.updateMatrixWorld();
   return { x: screenX, y: screenY };
@@ -221,8 +226,9 @@ const screen = point => {
   return new THREE.Vector2((p.x + 1) * W / 2, (1 - p.y) * H / 2);
 };
 const ink = document.getElementById("ink"), arrow = document.getElementById("arrow"), symbol = document.getElementById("symbol");
+const black = document.getElementById("black");
 const faceMarks = document.getElementById("faces");
-const markers = faces.filter(([f]) => "UFR".includes(f)).map(([face, normal]) => {
+const markers = !symbol ? [] : faces.filter(([f]) => "UFR".includes(f)).map(([face, normal]) => {
   const marker = symbol.cloneNode(true);
   marker.removeAttribute("id");
   marker.querySelector("text").textContent = face;
@@ -285,11 +291,19 @@ function drawLabels(t, action) {
   arrow.setAttribute("d", d);
 }
 
+// 某一刻标着哪一组块（角块 0、棱 1、中心 2，没有是 -1），以及字幕要知道的三样：演示到第几手、在讲哪个记号例子、标着哪一组。
+// 字幕的淡入淡出靠比较前后一小段时间的内容算出来，所以要能问任意时刻。
+const groupAt = t => t < T.reveal ? cue.groups.findLastIndex(at => at <= t) : -1;
+function copyAt(t) {
+  const a = actionAt(t);
+  return { index: a.i, example: a.seq.length === 1 ? a.seq[0] : null, group: groupAt(t) };
+}
+
 function renderAt(t) {
   const a = actionAt(t);
   const expand = smooth((t - cue.expand) / film.expandDuration) * (1 - smooth((t - cue.reassemble) / (T.notation - cue.reassemble)));
   // 角块、棱、中心三组的起点各自给定：棱这一组要留够时间读图例、数金边。
-  const group = t < T.reveal ? cue.groups.findLastIndex(at => at <= t) : -1;
+  const group = groupAt(t);
   const showFlippedEdges = group === 1;
   const locateEdge = (t >= T.reveal && t < T.notation) ||
     (t >= T.restored && t < T.winter) || t >= cue.firstProof;
@@ -317,18 +331,19 @@ function renderAt(t) {
   key.shadow.intensity = 1 - expand;
   floor.position.y = -1.58 - 1.10 * expand;
   const center = placeCamera(t, expand);
-  updateCopy(t, a.i, a.seq.length === 1 ? a.seq[0] : null, group);
-  drawLabels(t, a);
+  updateCopy(t, copyAt);
+  if (ink) drawLabels(t, a);
   // 开场从全黑亮起，片尾淡到全黑，cue.black 时已经全黑。
-  document.getElementById("black").style.opacity =
+  if (black) black.style.opacity =
     String(Math.max(1 - smooth(t / film.fade), smooth((t - cue.black + film.fade) / film.fade)));
   renderer.render(scene, camera);
   showOutline(showFlippedEdges, center);
 }
 const root = document.getElementById("root");
 const tl = gsap.timeline({ paused: true });
-tl.to({}, { duration: T.total, ease: "none" });
+tl.to({}, { duration: Number(root.dataset.duration), ease: "none" });
 window.__timelines ??= {};
 window.__timelines[root.dataset.compositionId] = tl;
-window.addEventListener("hf-seek", e => renderAt(e.detail.time));
-renderAt(0);
+const show = time => { live = time; renderAt(hold ? +hold.at : time); };
+window.addEventListener("hf-seek", e => show(e.detail.time));
+show(0);
