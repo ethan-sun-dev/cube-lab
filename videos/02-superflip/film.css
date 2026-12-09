@@ -1,0 +1,59 @@
+@font-face {
+  font-family: "SF Song";
+  src: local("STSongti-SC-Black"), local("Songti SC Black");
+  font-weight: 900;
+}
+@font-face {
+  font-family: "SF Hei";
+  src: local("PingFangSC-Semibold"), local("PingFang SC Semibold");
+  font-weight: 600;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow: hidden; background: #080e16; }
+#root { position: relative; overflow: hidden; color: #f8f3e8; font: 600 32px "SF Hei", "Helvetica Neue", sans-serif; }
+.wide { width: 1920px; height: 1080px; }
+.portrait { width: 1080px; height: 1920px; }
+#stage, #overlay, #scrim, #black { position: absolute; inset: 0; width: 100%; height: 100%; }
+#black { background: #05080d; opacity: 0; pointer-events: none; }
+#scrim { background: linear-gradient(90deg, rgba(6,12,20,.94), rgba(6,12,20,.82) 27%, transparent 54%); }
+#copy { position: absolute; left: 112px; width: 670px; top: 49%; transform: translateY(-50%); }
+#label, #progress { color: #f2bf76; font: 600 30px/1.25 "SF Hei", "Helvetica Neue", sans-serif; }
+#label { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+#label::before { content: ""; width: 38px; height: 3px; background: #f2bf76; }
+#label:empty, #headline:empty, #caption:empty, #inventory:empty, [hidden] { display: none !important; }
+#headline { font: 900 86px/1.15 "SF Song", Georgia, serif; letter-spacing: -.025em; white-space: pre-line; }
+#caption { font: 600 43px/1.46 "SF Hei", "Helvetica Neue", sans-serif; margin-top: 23px; white-space: pre-line; }
+#inventory { display: grid; gap: 12px; margin-top: 24px; }
+#inventory div { color: #b5c5d0; display: flex; align-items: baseline; gap: 24px; }
+#inventory .current { color: #ffcc81; }
+#inventory b { font: 600 48px/1.12 "Menlo", monospace; min-width: 2ch; }
+#inventory small { font-size: 30px; }
+#progress { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; }
+#step { color: #c9d3d8; font: 500 28px/1 Menlo, monospace; }
+#sequence { display: grid; grid-template-columns: repeat(10, 1fr); gap: 9px 4px; padding: 18px 0; border-block: 1px solid #56616b; }
+#sequence span { font: 600 35px/1.38 Menlo, monospace; color: #f4f0e7; text-align: center; border-radius: 5px; }
+#sequence .past { color: #95a4ad; }
+#sequence .active { background: #ffc67b; color: #14202b; }
+#copy.play { display: flex; flex-direction: column; }
+.play #algorithm { order: -1; }
+.play #caption { font-size: 44px; min-height: 1.5em; }
+#ink, #arrow { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+#ink { stroke: #14212b; stroke-width: 13; }
+#arrow { stroke: #ffe09a; stroke-width: 6; }
+#overlay text { font: bold 30px Menlo, monospace; fill: #13212c; text-anchor: middle; dominant-baseline: central; }
+#symbol rect { fill: #ffdc98; stroke: #14212b; stroke-width: 3; }
+#faces rect { fill: #111d28; stroke: #eee7d6; stroke-width: 1.5; }
+#faces text { fill: #fff4d9; }
+.portrait #scrim { background: linear-gradient(180deg, rgba(6,12,20,.7), transparent 52%); }
+.portrait #copy { left: 134px; width: 730px; top: 332px; transform: none; }
+.portrait #headline { font-size: 73px; }
+.portrait #label { font-size: 30px; margin-bottom: 20px; }
+.portrait #caption { font-size: 39px; margin-top: 16px; }
+.portrait #inventory { gap: 5px; margin-top: 18px; }
+.portrait #inventory b { font-size: 37px; }
+.portrait #inventory small { font-size: 28px; }
+.portrait #sequence { grid-template-columns: repeat(5,1fr); padding: 10px 0; gap: 4px 12px; }
+.portrait #sequence span { font-size: 32px; line-height: 1.27; }
+html:lang(en) #headline { font-family: Georgia, serif; font-size: 73px; letter-spacing: -.045em; }
+html:lang(en) #caption { font: 500 39px/1.22 "Helvetica Neue", sans-serif; }
+.wide #copy.play, .wide #copy.proof { top: 355px; transform: none; }

@@ -1,0 +1,19 @@
+{
+  "name": "cube-lab-02-superflip",
+  "private": true,
+  "license": "(MIT AND CC-BY-4.0)",
+  "type": "module",
+  "scripts": {
+    "sound": "python3 tools/sound.py",
+    "verify": "node tools/verify.mjs",
+    "dev": "npx --yes hyperframes@0.10.18 preview",
+    "check": "npx --yes hyperframes@0.10.18 check",
+    "render": "npm run render:h",
+    "render:h": "npx --yes hyperframes@0.10.18 render --quality looks --crf 20 -o out/superflip-h.mp4",
+    "render:v": "npx --yes hyperframes@0.10.18 render -c compositions/vertical.html --quality looks --crf 20 -o out/superflip-v.mp4",
+    "render:v-en": "npx --yes hyperframes@0.10.18 render -c compositions/vertical-en.html --quality looks --crf 20 -o out/superflip-v-en.mp4"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

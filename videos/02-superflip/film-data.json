@@ -1,0 +1,21 @@
+{
+  "superflip": "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2",
+  "otherPosition": "F U' F2 D' B U R' F' L D' R' U' L U B' D2 R' F U2 D2",
+  "examples": ["R", "R'", "R2"],
+  "moves": 20,
+  "step": 0.75,
+  "firstNumber": 1,
+  "T": {
+    "opening": 0, "reveal": 10, "notation": 20, "challenge": 30,
+    "first": 34, "reset": 49, "second": 52, "restored": 67,
+    "shorter": 74, "winter": 80, "reid": 88, "other": 100,
+    "return": 106, "question": 112, "total": 115
+  },
+  "cue": {
+    "questionIn": 1.5, "expand": 3, "counts": 6, "flipCut": 12,
+    "orbit": 14, "reassemble": 17.5, "examplesStart": [23, 25, 27],
+    "exampleDuration": 0.95, "rewind": 49.55, "ready": 51.4,
+    "compareFlipped": 68, "compareRestored": 70.8, "sufficient": 84, "minimum": 95,
+    "found": 102.4, "firstProof": 108.5, "black": 114.85
+  }
+}
