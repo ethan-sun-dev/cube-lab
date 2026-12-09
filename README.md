@@ -1,12 +1,12 @@
 # cube-lab
 
+**中文** | [English](README.en.md)
+
 **以魔方为主题、全部由 AI 写代码做出来的作品系列：视频、游戏、可视化。**
 
 没用视频生成模型。每一帧画面、每一个声音，都是 AI 写的代码算出来的；魔方的每一步转动都是真的，用脚本验证过。
 
 > 公开源码，**仅供学习和研究，禁止商用**。见 [许可](#许可)。
-
-[English](#english)
 
 ## 作品
 
@@ -65,7 +65,7 @@ npm run render:end-h      # 横版片尾（另有 render:end-v、render:end-v-en
 
 这个系列本身就是和 AI 编程工具一起做的。做的过程中积累的经验，整理成了三个技能（skill），放在 [`.agents/skills/`](.agents/skills/)。
 
-技能用的是 [Agent Skills 开放格式](https://agentskills.io)：每个技能是一个文件夹，里面一份 `SKILL.md`（开头几行写名字和用途，下面是普通 Markdown），有的还附带脚本。内容不绑定任何一家的模型或工具，规则对所有模型一样。
+技能用的是 [Agent Skills 开放格式](https://agentskills.io)：每个技能是一个文件夹，里面一份 `SKILL.md`（开头几行写名字和用途，下面是普通 Markdown），有的还附带脚本。内容不绑定任何一家的模型或工具，规则对所有模型一样。每个技能有中文 `SKILL.md` 和英文 `SKILL.en.md` 两份，内容相同。
 
 | 技能 | 讲什么 | 附带 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ npm run render:end-h      # 横版片尾（另有 render:end-v、render:end-v-en
 **怎么用：**
 
 - **支持 Agent Skills 的工具**：打开仓库就能用，它们会从 `.agents/skills/` 自己发现。Claude Code 读 `.claude/skills/`，仓库里这是指向同一目录的链接。
-- **读 `AGENTS.md` 的工具**：[AGENTS.md](AGENTS.md) 里有一张表，告诉 AI 做什么事之前读哪份技能。
+- **读 `AGENTS.md` 的工具**：[AGENTS.md](AGENTS.md)（英文 [AGENTS.en.md](AGENTS.en.md)）里有一张表，告诉 AI 做什么事之前读哪份技能。
 - **其他任何模型（网页聊天也行）**：把对应的 `SKILL.md` 内容贴进对话，或者让它先读这个文件。
 - **只想要魔方模型**：复制 `.agents/skills/cube-truth/scripts/cube.js`，装 `three`，就能在自己的视频、游戏、可视化里用。
 
@@ -88,8 +88,8 @@ npm run render:end-h      # 横版片尾（另有 render:end-v、render:end-v-en
 .agents/skills/      经验整理成的技能（通用格式，附脚本）
 videos/
   01-gods-number/    上帝之数
-    BRIEF.md         这支片子讲什么、怎么做的
-    SOURCES.md       片中每个说法的来源、不能说的话
+    BRIEF.md         这支片子讲什么、怎么做的（英文 BRIEF.en.md）
+    SOURCES.md       片中每个说法的来源、不能说的话（英文 SOURCES.en.md）
     index.html       横版入口；compositions/ 里是竖版、英文版、片尾
     film.js          3D 场景、灯光、镜头
     cube.js          魔方模型：转动记号 → 每个小块的位置和朝向
@@ -113,14 +113,3 @@ videos/
 
 “Rubik's”是其所有者的注册商标。本项目与商标所有者无关，未获其授权；这个词只用于指称这种益智玩具。
 
----
-
-## English
-
-**cube-lab** is a series of works about the Rubik's Cube — films, games and visualizations — made entirely by AI writing code. No AI video model is used: every frame and every sound is computed by code, and every cube move on screen is real and checked by a script.
-
-**01 God's Number** (`videos/01-gods-number/`): a 77-second 3D film. A cube is scrambled with 20 moves into the "superflip", then solved with the same 20 moves (the superflip formula is its own inverse). Horizontal, vertical and English vertical cuts, plus 8-second end cards. Render it yourself — see the steps above (Node.js 22+, FFmpeg, Python 3 with numpy; Chinese fonts are the macOS system fonts).
-
-The lessons learned are packaged as model-agnostic [Agent Skills](https://agentskills.io) in `.agents/skills/` (film workflow, cube model and fact-checking, sound synthesis). Tools that support the format discover them automatically (`.claude/skills` links to the same folder); with any other model, just have it read the relevant `SKILL.md`. `AGENTS.md` says which skill to read for which task.
-
-**License:** source-available for learning and research only, **no commercial use**. Code: PolyForm Noncommercial 1.0.0. Content (docs, scripts, skills, images, and any video or audio rendered from this repo): CC BY-NC 4.0. Third-party files keep their own licenses (three.js: MIT). "Rubik's" is a trademark of its owner; this project is not affiliated with or endorsed by it.

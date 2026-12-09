@@ -10,6 +10,8 @@ metadata:
 
 # 做一支魔方片
 
+**中文** | [English](SKILL.en.md)
+
 这个系列的片子全部由 AI 写代码逐帧算出来，不用视频生成模型。工具是 HyperFrames（把 HTML 逐帧渲染成视频，命令行固定 `npx --yes hyperframes@0.10.18`）加 Three.js。示范工程是 `videos/01-gods-number/`，动手前先读它的 `BRIEF.md`。
 
 讲事实、做转动动画时配合 `cube-truth`，做声音配合 `cube-sound`。HyperFrames 本身的写法查 `npx hyperframes docs <topic>`，或 https://hyperframes.heygen.com/llms.txt 。

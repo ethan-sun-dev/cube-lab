@@ -10,6 +10,8 @@ metadata:
 
 # 用代码合成声音
 
+**中文** | [English](SKILL.en.md)
+
 示范在 `videos/01-gods-number/tools/sound.py`：不用采样、不用模型，全部 numpy 合成；随机数用固定种子，同样的代码每次生成逐字节相同的 wav。
 
 ## 环境
