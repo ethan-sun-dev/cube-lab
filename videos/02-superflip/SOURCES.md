@@ -2,20 +2,20 @@
 
 **中文** | [English](SOURCES.en.md)
 
-核查日期为 2026-12-09。这里讨论普通单色中心的三阶魔方。下文的「最少步数」指在给定计步规则下，从指定局面还原所需的最短长度。
+核查日期为 2026-12-09。这里讨论普通单色中心的三阶魔方。下文的「最少步数」指在给定计步规则下，从指定局面还原所需的最短长度。cube20.org 首页直连不稳定时，可用 [Internet Archive 2026-12-02 的首页快照](https://web.archive.org/web/20261202192210/https://www.cube20.org/) 复核。
 
 ## 片里要说的
 
 | 说法 | 核查结论 | 来源 | 核查日期 |
 | --- | --- | --- | --- |
 | 超级翻转的每个块都在原位，12 条棱全部翻面 | 已核实。8 个角块的位置和朝向都与还原态相同，6 个中心仍在各自的面。每条棱仍在由它两种颜色确定的棱位，但两张贴纸朝向对调。按本集配色，白绿棱在白顶与绿前之间，超级翻转时绿贴纸朝顶、白贴纸朝前。 | [Rokicki 等人论文 §2](https://tomas.rokicki.com/rubik20.pdf#page=2)；[Kociemba 的块与朝向定义](https://kociemba.org/math/cubielevel.htm)；[Cubing Standards 草案 §1.2–1.3](https://standards.cubing.net/draft/1/fundamental-cube-terms/) | 2026-12-09 |
-| 同一套超级翻转转法做两遍就还原 | 已核实，由状态的结构推出。一整套转法结束时，各块回到各自起始位置，唯一看得见的变化是每个棱位的棱块翻面。第二遍会对同一条棱再做一次同样的朝向交换，两次交换相消，角块照样回到起始朝向。这就是超级翻转自逆。 | [Rokicki 等人论文 §2](https://tomas.rokicki.com/rubik20.pdf#page=2)；[Kociemba 的块与朝向合成规则](https://kociemba.org/math/cubielevel.htm)；[Reid 1997 年的公式原帖](https://cube20.org/cubelovers/CL23/045.txt) | 2026-12-09 |
+| 同一套超级翻转转法做两遍就还原 | 已核实，由状态的结构推出。一整套转法结束时，各块回到各自起始位置，唯一看得见的变化是每个棱位的棱块翻面。第二遍会对同一条棱再做一次同样的朝向交换，两次交换相消，角块照样回到起始朝向。这就是超级翻转自逆。用 `cube.js` 复核（自己算的）。连做两遍后所有块回到原位，棱块和角块的朝向全部还原。 | [Rokicki 等人论文 §2](https://tomas.rokicki.com/rubik20.pdf#page=2)；[Kociemba 的块与朝向合成规则](https://kociemba.org/math/cubielevel.htm)；[Reid 1997 年的公式原帖](https://cube20.org/cubelovers/CL23/045.txt) | 2026-12-09 |
 | 一个面转 90° 或 180° 都算一步 | 已核实。一个外层面顺时针或逆时针转 90°，或者转半圈，各算一步。整体换个观察方向不计步。论文称这个口径为半圈计数（HTM）。 | [Rokicki 等人论文 §1](https://tomas.rokicki.com/rubik20.pdf#page=1)；[研究团队的两种计步说明](https://www.cube20.org/qtm/) | 2026-12-09 |
 | 到 1995 年 1 月，超级翻转已有 20 步解法 | 已核实。Dik T. Winter 在 1992 年 5 月已发出一套 20 步解法。它说明 20 步够用。 | [Winter 1992 年 5 月的原帖](https://cube20.org/cubelovers/CL08/063.txt) | 2026-12-09 |
 | 1995 年 1 月，Michael Reid 证明超级翻转用 19 步或更少无法还原，它是第一个被证明最少需要 20 步的局面 | 已核实。Reid 于 1995 年 1 月 18 日公布结果。结合已有的 20 步解法，最短长度恰为 20。从三阶魔方整体看，这把最坏情况下的已知下界提高到 20。 | [Reid 1995 年 1 月 18 日的原帖](https://www.math.rwth-aachen.de/~Martin.Schoenert/Cube-Lovers/michael_reid__superflip_requires_20_face_turns.html)；[cube20.org 首页与时间表](https://www.cube20.org/)；[Rokicki 等人论文 §2](https://tomas.rokicki.com/rubik20.pdf#page=2) | 2026-12-09 |
-| 需要 20 步的局面还有别的 | 已核实。结尾拟用 cube20.org 首页「What are the Hardest Positions?」中的示例。该例可从还原态做 `F U' F2 D' B U R' F' L D' R' U' L U B' D2 R' F U2 D2` 得到。 | [研究团队给出的另一个局面](https://www.cube20.org/)；[同一局面的转动与花色](https://alg.cubing.net/?alg=F_U-_F2_D-_B_U_R-_F-_L_D-_R-_U-_L_U_B-_D2_R-_F_U2_D2) | 2026-12-09 |
+| 需要 20 步的局面还有别的 | 已核实。结尾拟用 cube20.org 首页「What are the Hardest Positions?」中的示例。该例可从还原态做 `F U' F2 D' B U R' F' L D' R' U' L U B' D2 R' F U2 D2` 得到。名单比对（自己做的）确认，该局面在对称和求逆意义下命中 2025-07-25 的已知 20 步名单，命中的打乱为 `U1R3U2L3D1R1F3U3B1L3F3R3B1R1D3L2F3U1R2L2`，因此最短解恰为 20 步。 | [研究团队给出的另一个局面](https://www.cube20.org/)；[同一局面的转动与花色](https://alg.cubing.net/?alg=F_U-_F2_D-_B_U_R-_F-_L_D-_R-_U-_L_U_B-_D2_R-_F_U2_D2)；[cube20.org 已知 20 步局面名单](https://www.cube20.org/distance20s/) | 2026-12-09 |
 | 这类局面估计不到全部局面的十亿分之一 | 已核实为研究团队给出的量级。自己算的校验为 4.9 亿（项目网站估计）÷ 43,252,003,274,489,856,000（全部局面）≈ 1.13 × 10⁻¹¹，远低于 10⁻⁹。论文 §5 也给出「不到十亿分之一」的量级。 | [cube20.org 的距离分布](https://www.cube20.org/)；[Rokicki 等人论文 §5](https://tomas.rokicki.com/rubik20.pdf#page=12) | 2026-12-09 |
-| 已找到的 20 步局面超过一亿种 | 已核实。研究团队的名单页列出截至 2025 年 7 月 25 日已知的 102,772,698 种局面。这个日期对应已收录的数量。 | [cube20.org 已知 20 步局面名单](https://www.cube20.org/distance20s/) | 2026-12-09 |
+| 已找到的 20 步局面超过一亿种 | 已核实。cube20.org 首页所说的约 1200 万种是早期统计。片中采用名单页的更新数据，截至 2025 年 7 月 25 日已知 102,772,698 种局面。 | [cube20.org 首页](https://www.cube20.org/)；[cube20.org 已知 20 步局面名单](https://www.cube20.org/distance20s/) | 2026-12-09 |
 | 主角使用西式配色 | 已核实。白顶绿前时，红右、橙左、蓝后、黄底。片中白绿棱的示范用同一套参照方向。 | [Cubing Standards 草案 §1.2.1、§1.2.3](https://standards.cubing.net/draft/1/fundamental-cube-terms/) | 2026-12-09 |
 
 ## 备查（不上片）
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | 参考用的超级翻转公式 | Reid 在 1997 年列出一个最短解 `U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2`。按本片口径数为 20 步。从还原态也可用同一串转动得到超级翻转，因为它实现的状态变换自逆。 | [Reid 1997 年的公式原帖](https://cube20.org/cubelovers/CL23/045.txt) | 2026-12-09 |
 | 三阶魔方所有局面都能在 20 步内还原 | 已核实。Tomas Rokicki、Herbert Kociemba、Morley Davidson 和 John Dethridge 在 2010 年 7 月公布结论，论文在 2013 年发表。这个结果给出全体局面的上界，和 Reid 针对超级翻转的结果合起来说明 20 是全体局面中最短解长度的最大值。 | [cube20.org 时间表](https://www.cube20.org/)；[Rokicki 等人论文](https://doi.org/10.1137/120867366) | 2026-12-09 |
-| 若半圈算两步，最坏情况下需要 26 步 | 已核实。Tomas Rokicki 和 Morley Davidson 于 2014 年证明了这种计步方式下的全局最大值为 26。按这套规则，超级翻转本身的最短长度是 24。 | [Rokicki 与 Davidson 的公告](https://www.cube20.org/qtm/)；[Reid 1997 年原帖对 24 步结论的说明](https://cube20.org/cubelovers/CL23/045.txt) | 2026-12-09 |
+| 若半圈算两步，最坏情况下需要 26 步 | 已核实。Tomas Rokicki 和 Morley Davidson 于 2014 年证明了这种计步方式下的全局最大值为 26。按这套规则，Jerry Bryan 的结果确立了超级翻转的最短长度为 24，见 Reid 1997 年的记载。 | [Rokicki 与 Davidson 的公告](https://www.cube20.org/qtm/)；[Reid 1997 年原帖对 24 步结论的说明](https://cube20.org/cubelovers/CL23/045.txt) | 2026-12-09 |
 | 最少需要 20 步的局面一共有多少 | **未核实。** 项目首页约 4.9 亿、论文表 5.1 约 3 亿，都是估计。名单确认其中超过一亿种，未给出精确总数。 | [cube20.org 的距离分布](https://www.cube20.org/)；[Rokicki 等人论文表 5.1](https://tomas.rokicki.com/rubik20.pdf#page=11)；[已知局面名单](https://www.cube20.org/distance20s/) | 2026-12-09 |
 
 ## 不能说的话

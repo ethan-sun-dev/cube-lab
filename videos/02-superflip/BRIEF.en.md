@@ -16,7 +16,7 @@ The counting rule comes before Reid’s result so viewers know what that number 
 
 ## Audience
 
-Anyone who has seen a 3×3 cube, including viewers who have never solved one. Sticker colors and adjacent centers explain position and orientation without requiring move notation. The fewest turns needed to solve the cube gives experienced cubers a clear distinction between optimal move count and solving speed.
+Anyone who has seen a 3×3 cube, including viewers who have never solved one. Sticker colors and adjacent centers explain position and orientation without requiring move notation. The film describes distance as “the fewest moves needed to solve the cube,” helping experienced cubers distinguish optimal move count from solving speed.
 
 ## Requirements
 
