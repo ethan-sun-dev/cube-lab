@@ -29,6 +29,11 @@ const rows = groupCounts.map(([count, caption]) => {
   return row;
 });
 
+const edgeLegend = document.createElement("p");
+edgeLegend.id = "edge-legend";
+edgeLegend.textContent = tr("金色 = 翻面的棱", "Gold = flipped edges");
+inventory.append(edgeLegend);
+
 function title(label = "", headline = "", caption = "") {
   byId("label").textContent = label;
   byId("headline").textContent = headline;
@@ -64,6 +69,7 @@ export function updateCopy(t, index, example, group) {
   const showFormula = t >= T.first && t < T.restored + 0.65;
   algorithm.hidden = !showFormula;
   inventory.hidden = group < 0;
+  edgeLegend.hidden = group !== 1;
   copy.className = showFormula ? "play" : t >= cue.minimum && t < T.question ? "proof" : "";
   copy.classList.toggle("shorter", en && t >= T.shorter && t < T.winter);
   if (showFormula) return score(t, index);

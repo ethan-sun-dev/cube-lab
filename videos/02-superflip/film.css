@@ -13,7 +13,7 @@ html, body { overflow: hidden; background: #080e16; }
 #root { position: relative; overflow: hidden; color: #f8f3e8; font: 600 32px "SF Hei", "Helvetica Neue", sans-serif; }
 .wide { width: 1920px; height: 1080px; }
 .portrait { width: 1080px; height: 1920px; }
-#stage, #overlay, #scrim, #black { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stage, .exploded-outline, #overlay, #scrim, #black { position: absolute; inset: 0; width: 100%; height: 100%; }
 #black { background: #05080d; opacity: 0; pointer-events: none; }
 #scrim { background: linear-gradient(90deg, rgba(6,12,20,.94), rgba(6,12,20,.82) 27%, transparent 54%); }
 #copy { position: absolute; left: 112px; width: 670px; top: 49%; transform: translateY(-50%); }
@@ -23,7 +23,7 @@ html, body { overflow: hidden; background: #080e16; }
 #label:empty, #headline:empty, #caption:empty, #inventory:empty, [hidden] { display: none !important; }
 #headline { font: 900 86px/1.15 "SF Song", Georgia, serif; letter-spacing: -.025em; white-space: pre-line; }
 #caption { font: 600 43px/1.46 "SF Hei", "Helvetica Neue", sans-serif; margin-top: 23px; white-space: pre-line; }
-#inventory { display: grid; gap: 12px; margin-top: 24px; }
+#inventory { position: relative; display: grid; gap: 12px; margin-top: 24px; }
 #inventory div { color: #b5c5d0; display: flex; align-items: baseline; gap: 24px; }
 #inventory .current { color: #ffcc81; }
 #inventory b { font: 600 48px/1.12 "Menlo", monospace; min-width: 2ch; }
@@ -59,3 +59,7 @@ html:lang(en) #caption { font: 500 39px/1.22 "Helvetica Neue", sans-serif; }
 .wide #copy.play, .wide #copy.proof { top: 355px; transform: none; }
 html:lang(en) .portrait #copy.shorter { top: 320px; }
 html:lang(en) .portrait #copy.shorter #headline { font-size: 65px; }
+#edge-legend { position: absolute; top: 100%; left: 0; margin-top: 18px; white-space: nowrap;
+  color: #ffd153; font: 600 30px/1.2 "SF Hei", "Helvetica Neue", sans-serif; }
+.portrait #inventory { position: static; }
+.portrait #edge-legend { top: auto; bottom: 100%; margin: 0 0 5px; font-size: 28px; }

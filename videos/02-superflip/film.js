@@ -1,6 +1,7 @@
 // 三个入口共用一座摄影棚。镜头转，魔方的世界坐标系固定。
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { explodedOutline } from "./exploded-outline.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { statesAfter, poseAt } from "./cube.js";
 import film from "./film-data.json" with { type: "json" };
@@ -83,6 +84,22 @@ const edgeRim = new THREE.TubeGeometry(stickerRim, 120, 0.007, 8, true);
 const closeRim = tall ? new THREE.TubeGeometry(stickerRim, 120, 0.013, 8, true) : edgeRim;
 const groupRim = new THREE.TubeGeometry(stickerRim, 120, 0.017, 8, true);
 const gold = new THREE.MeshBasicMaterial({ color: 0xffca64, toneMapped: false });
+// 只在爆炸图点亮十二条棱时压低角块和中心块的反光与贴纸饱和度。
+const mutedBody = bodyMat.clone();
+mutedBody.roughness = 0.85;
+mutedBody.clearcoat = 0.08;
+mutedBody.envMapIntensity = 0.24;
+mutedBody.color.multiplyScalar(0.25);
+const mutedTiles = Object.fromEntries(Object.entries(tiles).map(([face, material]) => {
+  const muted = material.clone();
+  const { r, g, b } = muted.color;
+  const gray = new THREE.Color().setScalar(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  muted.color.lerp(gray, 0.30).multiplyScalar(0.14);
+  muted.roughness = 0.75;
+  muted.clearcoat = 0.06;
+  muted.envMapIntensity = 0.25;
+  return [face, muted];
+}));
 const brightTiles = Object.fromEntries(Object.entries(tiles).map(([face, material]) => {
   const bright = material.clone();
   bright.emissive.copy(material.color);
@@ -107,9 +124,10 @@ for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <
     tile.add(outline);
     stickers.push({ tile, face, outline });
   }
-  cubies.push({ home, node, stickers, whiteGreen: x === 0 && y === 1 && z === 1 });
+  cubies.push({ home, node, body, stickers, whiteGreen: x === 0 && y === 1 && z === 1 });
   scene.add(node);
 }
+const showOutline = explodedOutline(renderer, camera, cubies);
 const homes = cubies.map(c => c.home);
 const first = statesAfter(homes, SEQ);
 const second = statesAfter(homes, SEQ, first.at(-1));
@@ -253,6 +271,7 @@ function renderAt(t) {
   const a = actionAt(t);
   const expand = smooth((t - cue.expand) / 2.3) * (1 - smooth((t - cue.reassemble) / (T.notation - cue.reassemble)));
   const group = t >= cue.counts && t < T.reveal ? Math.floor(3 * (t - cue.counts) / (T.reveal - cue.counts)) : -1;
+  const showFlippedEdges = group === 1;
   const locateEdge = (t >= T.reveal && t < T.notation) ||
     (t >= T.restored && t < T.winter) || t >= cue.firstProof;
   const detailRim = (t >= T.shorter && t < T.winter) || t >= cue.firstProof ? closeRim : edgeRim;
@@ -264,10 +283,12 @@ function renderAt(t) {
     c.node.position.copy(pose.pos).multiplyScalar(1 + 1.08 * expand);
     c.node.quaternion.copy(pose.quat);
     const selected = group >= 0 && c.stickers.length === 3 - group;
+    const muted = showFlippedEdges && !selected;
+    c.body.material = muted ? mutedBody : bodyMat;
     const edge = c.whiteGreen && locateEdge;
     for (const { tile, face, outline } of c.stickers) {
-      tile.material = selected || edge ? brightTiles[face] : tiles[face];
-      outline.visible = selected || edge;
+      tile.material = selected || edge ? brightTiles[face] : muted ? mutedTiles[face] : tiles[face];
+      outline.visible = (selected && !showFlippedEdges) || edge;
       outline.geometry = selected ? groupRim : detailRim;
     }
   }
@@ -280,6 +301,7 @@ function renderAt(t) {
   drawLabels(t, a);
   document.getElementById("black").style.opacity = t >= cue.black ? "1" : "0";
   renderer.render(scene, camera);
+  showOutline(showFlippedEdges);
 }
 const root = document.getElementById("root");
 const tl = gsap.timeline({ paused: true });
