@@ -27,10 +27,10 @@
 
 **需要：**
 
-- Node.js 22 或更新
+- Node.js 22.19 或更新（HyperFrames 0.10.18 要求 ≥22.19.0）
 - FFmpeg
 - Python 3（只用到 numpy）
-- 渲染时要联网（第一次会自动下载 headless Chrome；动画库 GSAP 从 CDN 加载）
+- 渲染时要联网（`npx` 从 npm 下载 HyperFrames 0.10.18；第一次会自动下载 headless Chrome；动画库 GSAP 从 CDN 加载）
 - 中文字体用的是 macOS 自带的宋体和苹方。在 Windows、Linux 上也能渲染，但中文会换成系统里别的字体。
 
 **步骤：**
@@ -44,12 +44,17 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cd videos/01-gods-number
 ../../.venv/bin/python tools/sound.py
+```
 
-# 2. 依赖和自检：验证片中那 20 步确实是对的
-npm install
+Windows 原生终端把 `.venv/bin/` 换成 `.venv\Scripts\`。用 `.venv` 的 Python 运行声音脚本。`npm run sound` 按 `PATH` 查找 `python3`。
+
+```bash
+# 2. 安装依赖并检查
+npm ci
 npm run verify
+npm run check     # 横版入口的 lint/布局检查；其他入口见 .agents/skills/cube-film
 
-# 3. 预览（浏览器里拖时间轴看）
+# 3. 预览（浏览器里拖时间轴看；会占住终端，渲染前 Ctrl+C 退出或另开一个终端）
 npm run dev
 
 # 4. 渲染，输出到 out/

@@ -30,10 +30,11 @@ Checked 2026-12-07. cube20.org could not be reached directly that day, so the In
 
 ## Simplifications on screen
 
-- The 20 rings are schematic: in reality each ring holds more than ten times as many states as the one before, peaking at ring 18 (about two thirds of all states), with rings 19 and 20 smaller again. The picture arranges them by circumference and can't show true proportions, so it is labeled "schematic". The outermost ring is drawn sparse on purpose, matching "very few really need 20 moves".
+- The 20 rings are schematic. Ring 1 holds 18 states. Each of rings 2–17 holds roughly 11–13 times as many states as the one before. Ring 18 is the largest, with about 2.4 times as many states as ring 17 and about two thirds of all states. Rings 19 and 20 are smaller again. The picture arranges the rings by circumference and can't show true proportions, so it is labeled "schematic". The outermost ring is drawn sparse on purpose, matching "very few really need 20 moves". Ratios are calculated from the [distance distribution at cube20.org](https://www.cube20.org/).
+- In the captions, “n moves away” means that reaching a state takes a minimum of n moves.
 - The small cubes are colored at random as stand-ins for "other states"; not every one is guaranteed to be reachable. Every move of the hero cube is real.
 
-## Spare facts (not used in this 80-second version; re-check before using)
+## Spare facts (unused in this 77-second version, re-check before using)
 
 - The cube was invented in 1974 by Ernő Rubik in Budapest; his own first solve took about a month (secondary sources: Wikipedia, Popular Science 2020-09-25).
 - Taken apart and reassembled at random, only 1 in 12 assemblies is solvable.

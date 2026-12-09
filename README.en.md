@@ -27,10 +27,10 @@ Rendered films are not in the repository. Clone the code and render them yoursel
 
 **You need:**
 
-- Node.js 22 or newer
+- Node.js 22.19 or newer (HyperFrames 0.10.18 requires ≥22.19.0)
 - FFmpeg
 - Python 3 (only numpy is used)
-- Network access while rendering (HyperFrames downloads a headless Chrome on first run; the GSAP animation library loads from a CDN)
+- Network access while rendering (`npx` downloads HyperFrames 0.10.18 from npm, HyperFrames downloads headless Chrome on first run, and the GSAP animation library loads from a CDN)
 - The Chinese text uses macOS system fonts (Songti, PingFang). Windows and Linux can render too, but Chinese text falls back to other system fonts.
 
 **Steps:**
@@ -44,12 +44,17 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cd videos/01-gods-number
 ../../.venv/bin/python tools/sound.py
+```
 
-# 2. Dependencies and self-check: verify the 20 moves in the film are correct
-npm install
+In a native Windows terminal, replace `.venv/bin/` with `.venv\Scripts\`. Run the sound script with the Python interpreter in `.venv`. The `npm run sound` command resolves `python3` through `PATH`.
+
+```bash
+# 2. Install dependencies and run checks
+npm ci
 npm run verify
+npm run check     # Lint and layout checks for the horizontal entry. See .agents/skills/cube-film for other entries.
 
-# 3. Preview (scrub the timeline in the browser)
+# 3. Preview (scrub the timeline in the browser). It occupies the terminal. Press Ctrl+C or open another terminal to render.
 npm run dev
 
 # 4. Render to out/

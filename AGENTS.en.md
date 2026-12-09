@@ -46,7 +46,7 @@ Write `BRIEF.md` → storyboard plus 3 sample frames → first 10–20 s sample 
 
 ## Environment
 
-- Node.js 22+, FFmpeg; HyperFrames via `npx --yes hyperframes@0.10.18`, which downloads a headless Chrome on first run.
+- Node.js ≥22.19, FFmpeg. HyperFrames runs via `npx --yes hyperframes@0.10.18` and downloads headless Chrome on first run.
 - Python 3: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` (numpy only).
 
 ## Commits

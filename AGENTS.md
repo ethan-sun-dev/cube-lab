@@ -46,7 +46,7 @@ work/               本地工作区，不进 git：成片、样帧、过程记�
 
 ## 环境
 
-- Node.js 22+、FFmpeg；HyperFrames 用 `npx --yes hyperframes@0.10.18`，第一次运行会自己下载 headless Chrome。
+- Node.js ≥22.19、FFmpeg；HyperFrames 用 `npx --yes hyperframes@0.10.18`，第一次运行会自己下载 headless Chrome。
 - Python 3：`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`（只需要 numpy）。
 
 ## 提交

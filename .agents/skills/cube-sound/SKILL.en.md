@@ -1,6 +1,6 @@
 ---
 name: cube-sound
-description: Synthesize music and sound effects for cube works with numpy — one shared timeline with the picture, every cube move on the beat, byte-for-byte reproducible output, and how to measure levels before delivery. Use before making or changing sound.
+description: Synthesize music and sound effects for cube works with numpy. Covers a shared timeline with the picture, moves on the beat, byte-for-byte output with the same numpy version, and measuring levels before delivery. Use before making or changing sound.
 license: CC-BY-NC-4.0
 compatibility: Needs Python 3 and numpy (requirements.txt at the repo root); FFmpeg to measure the rendered audio. Not tied to any particular AI tool or model.
 metadata:
@@ -12,7 +12,7 @@ metadata:
 
 [中文](SKILL.md) | **English**
 
-The reference is `videos/01-gods-number/tools/sound.py`: no samples, no models, everything synthesized with numpy. Random numbers use a fixed seed, so the same code always writes byte-for-byte identical wav files.
+The reference is `videos/01-gods-number/tools/sound.py`: no samples, no models, everything synthesized with numpy. Random numbers use a fixed seed. Byte-for-byte reproducibility applies only when using the same code and numpy version.
 
 ## Setup
 
@@ -36,5 +36,5 @@ The wav files are not in git; generate them after cloning.
 ## Before delivery
 
 - Leave the master peak at about −1 dBFS.
-- After AAC encoding, the renderer applies a true-peak guard, so loud passages may drop another few tenths of a dB: measure the audio in the mp4 (`ffmpeg -i out/x.mp4 -af volumedetect -f null -`), not just the wav.
+- After AAC encoding, the renderer applies a true-peak guard, so loud passages may drop another few tenths of a dB. Measure the audio in the MP4 with `ffmpeg -i out/x.mp4 -af ebur128=peak=true -f null -` and read the dBFS value under `True peak` in the summary.
 - Most AI models can't hear audio. If you can't, say plainly at delivery that sound was checked by numbers only, and ask a person to listen.
