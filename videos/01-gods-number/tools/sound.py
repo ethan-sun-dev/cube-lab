@@ -1,14 +1,19 @@
 """配乐和音效：全部用 numpy 合成，不用采样，不用模型。
 在视频目录下运行： python3 tools/sound.py（只需要 numpy）   →  assets/sound.wav（正片，横竖版共用）、assets/end.wav（片尾，横竖版共用）
 120 BPM：一拍 0.5 秒。拧乱每步 0.25 秒（半拍），还原每步 0.5 秒（一拍），所以每一步都落在拍子上。
-下面的时间点和 film.js 里的 T、SCRAMBLE_STEP、SOLVE_STEP 是同一套，改的时候两边一起改。"""
+段落时间、步数和每步时长都来自 film-data.json。"""
+import json
 import wave
+from pathlib import Path
 import numpy as np
 
+with (Path(__file__).resolve().parents[1] / "film-data.json").open(encoding="utf-8") as data:
+    FILM = json.load(data)
+
 SR = 48000
-T = dict(scramble=6.5, galaxy=13.0, rings=38.0, dive=54.0, solve=58.5, done=68.5, total=77.0)
+T = FILM["T"]
 END_LEN = 8.0  # 片尾的长度，和 end.html、end-vertical.html 的 data-duration 一致
-SCR, SOL, STEPS = 0.25, 0.5, 20
+SCR, SOL, STEPS = FILM["SCRAMBLE_STEP"], FILM["SOLVE_STEP"], FILM["moves"]
 BEAT, BAR = 0.5, 2.0
 N = int((T["total"] + 0.5) * SR)
 MUS, FX = np.zeros((2, N)), np.zeros((2, N))
@@ -149,7 +154,7 @@ put(FX, BOOM(), T["done"], 0.95); put(FX, noise(2.4, 2500, 12000, a=0.002, d=2.2
 for i, f in enumerate((523.25, 659.25, 783.99, 1046.5, 1318.5)): put(FX, DING(f), T["done"] + 0.02 + 0.05 * i, 0.10)
 put(FX, DING(1046.5), 70.5, 0.07)  # “上帝之数”出现
 # (和弦, 起点, 小节长, 拨弦的音)：前两小节和原来 80 秒版一样，F 缩成一小节，最后回到 C，拨弦往上走到主音
-TAIL = (("C", 68.5, 4.0, None), ("F", 72.5, 2.0, None), ("C", 74.5, 2.5, (659.25, 783.99, 1046.5)))
+TAIL = (("C", T["done"], 4.0, None), ("F", T["done"] + 4, 2.0, None), ("C", T["done"] + 6, 2.5, (659.25, 783.99, 1046.5)))
 for j, (name, t0, length, last) in enumerate(TAIL):
     root, notes = CH[name]
     put(MUS, pad(notes[:3], min(length + 0.8, T["total"] - t0), a=0.3 if j == 0 else 0.8), t0, 0.017); put(MUS, tone(root, 3.0, a=0.01, d=1.4, harm=(1, 0.25)), t0, 0.13)
@@ -188,8 +193,16 @@ rms = lambda m, a, b: float(np.sqrt((m[int(a * SR):int(b * SR)] ** 2).mean()))
 mix, WET, GAIN = master(MUS, FX, T["total"], 0, 2.2)
 save("assets/sound.wav", mix)
 print(f"assets/sound.wav  {T['total']:.1f}s  peak {np.abs(mix).max():.2f}  rms {rms(mix, 0, T['total']):.3f}")
-for name, a, b in (("片名", 0, 6.5), ("拧乱", 6.5, 11.5), ("星盘", 13, 38), ("圆环", 38, 54), ("俯冲", 54, 58.5), ("还原", 58.5, 68.5), ("结尾", 68.5, 77)):
-    print(f"  {name} {a:>5}–{b:<5} rms {rms(mix, a, b):.3f}")
+for name, a, b in (
+    ("片名", 0, T["scramble"]),
+    ("拧乱", T["scramble"], T["scramble"] + STEPS * SCR),
+    ("星盘", T["galaxy"], T["rings"]),
+    ("圆环", T["rings"], T["dive"]),
+    ("俯冲", T["dive"], T["solve"]),
+    ("还原", T["solve"], T["done"]),
+    ("结尾", T["done"], T["total"]),
+):
+    print(f"  {name} {a:>5g}–{b:<5g} rms {rms(mix, a, b):.3f}")
 
 # ───────────────────────── 片尾（单独的文件，8 秒）─────────────────────────
 # 安静的一段：C 大三和弦的长音垫底，一串慢的拨弦，字出现时一声“叮”。开头渐入、结尾渐出，所以接在任何片子后面都不会“咔”一下。
@@ -203,4 +216,4 @@ for e, f in enumerate((523.25, 783.99, 659.25, 1046.5, 783.99, 1318.5)):
     put(MUS2, PLUCK(f, d=5), 1.0 + e * 2 * BEAT, 0.055 * (1 - 0.1 * e), pan=0.35 if e % 2 else -0.35)
 end_mix, _, _ = master(MUS2, FX2, END_LEN, 0.25, 2.5, WET, GAIN)
 save("assets/end.wav", end_mix)
-print(f"assets/end.wav  {END_LEN:.1f}s  peak {np.abs(end_mix).max():.2f}  rms {rms(end_mix, 0, END_LEN):.3f}（正片最后 4 秒 rms {rms(mix, 73, 77):.3f}）")
+print(f"assets/end.wav  {END_LEN:.1f}s  peak {np.abs(end_mix).max():.2f}  rms {rms(end_mix, 0, END_LEN):.3f}（正片最后 4 秒 rms {rms(mix, T['total'] - 4, T['total']):.3f}）")

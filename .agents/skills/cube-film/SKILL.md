@@ -37,8 +37,8 @@ metadata:
 
 ## 新开一集
 
-- 从 `videos/01-gods-number/` 复制 `cube.js`、`tools/verify.mjs`、`tools/stage.sh`、`assets/vendor/three/`、`package.json`、`hyperframes.json`、`meta.json`、`AGENTS.md` 和 `AGENTS.en.md`，改 `package.json` 的 name 和 `meta.json`，并更新两份作品说明。`stage.sh` 也在本技能的 `scripts/` 里。
-- `tools/verify.mjs` 里的序列、`package.json` 的 render 脚本和 `-o` 文件名要换成新一集的。
+- 从 `videos/01-gods-number/` 复制 `cube.js`、`film-data.json`、`film-sequence.js`、`tools/verify.mjs`、`tools/stage.sh`、`assets/vendor/three/`、`package.json`、`hyperframes.json`、`meta.json`、`AGENTS.md` 和 `AGENTS.en.md`，改 `package.json` 的 name 和 `meta.json`，并更新两份作品说明。`stage.sh` 也在本技能的 `scripts/` 里。
+- 在 `film-data.json` 里换成新一集的序列、步数和时间表，并按新序列的预期结果调整 `tools/verify.mjs`。更新 `package.json` 的 render 脚本和 `-o` 文件名。
 - 每一集是独立工程，集与集之间不互相引用文件。`cube.js` 改进后要同步到各集时逐个复制，并各自跑 `npm run verify`。
 
 ## HyperFrames 的已知坑（0.10.18 实测）

@@ -6,7 +6,7 @@ set -euo pipefail
 entry="$1"; dest="$2"
 mkdir -p "$dest/assets"
 cp "$entry" "$dest/index.html"
-cp film.js cube.js hyperframes.json meta.json package.json "$dest/"
+cp film.js film-data.json film-sequence.js cube.js hyperframes.json meta.json package.json "$dest/"
 cp -R assets/vendor "$dest/assets/"
 cp assets/*.wav "$dest/assets/"
 echo "$dest"

@@ -18,7 +18,7 @@ U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2
 
 它自己就是自己的逆：做一遍，每个小块都回到原位，但 12 条棱全部翻面；再做一遍，魔方还原。所以片子里拧乱和还原用的是同一串 20 步。1995 年已经证明，超级翻转至少要 20 步，所以最后数到 20 不是凑数。
 
-`npm run verify` 用代码把这件事验一遍（六项检查）。画面上魔方的每一帧也是从同一个 `cube.js` 算出来的。
+`npm run verify` 检查超级翻转的结果，并验证六面转动方向和逆序列。画面上魔方的每一帧也是从同一个 `cube.js` 算出来的。
 
 ## 分镜（无旁白，字幕 + 配乐 + 音效）
 
@@ -54,8 +54,9 @@ U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2
 
 - `cube.js`：转动记号 → 每个小块在任意时刻的位置和朝向。只依赖 three 的数学类，浏览器和 node 都能用。
 - `film.js`：场景、灯光、镜头、几千个小魔方的排布。六个入口共用；画布上的 `data-shot`（`h`、`v`、`end-h`、`end-v`）决定走哪张镜头表。
-- `tools/sound.py`：用 numpy 合成配乐和音效，120 BPM，每一步落在拍子上。时间点和 `film.js` 的 `T`、`SCRAMBLE_STEP`、`SOLVE_STEP` 是同一套，改时两边一起改。
-- `tools/verify.mjs`：自检那 20 步。
+- `film-data.json` 保存超级翻转序列、段落边界、步数和每步时长，供画面、计数、声音和自检共用。`film-sequence.js` 把序列解析成画面和自检用的转动。
+- `tools/sound.py` 用 numpy 合成配乐和音效，120 BPM，每一步落在拍子上。
+- `tools/verify.mjs` 自检片中的转动和魔方状态。
 - `tools/stage.sh`：`check` 和 `snapshot` 只认 `index.html`；查 `compositions/` 里的入口时，用它把工程复制到临时目录、把那个文件放成 `index.html`。
 - `SOURCES.md`：片中每个说法的来源、不能说的话、画面上的简化。
 

@@ -25,7 +25,7 @@ The wav files are not in git; generate them after cloning.
 
 ## Approach
 
-- **One timeline.** `T` and the step lengths in `sound.py` are the same numbers as `T`, `SCRAMBLE_STEP` and `SOLVE_STEP` in `film.js`. Change both together.
+- **One timeline.** In film 01, the picture and sound both read section boundaries, the move count, and the duration of each move from `film-data.json`.
 - **Set a tempo and put moves on the beat.** Film 01 runs at 120 BPM (0.5 s per beat): scrambling takes 0.25 s per move (half a beat), solving 0.5 s per move (one beat).
 - **Two buses.** Music (`MUS`) and effects (`FX`) are summed separately and mixed at the end; `put(bus, sig, t, gain, pan)` places a signal at a given time.
 - **A turn sounds in two parts** (`click(turn)`): first the rustle of plastic sliding, then a "click" as the layer lands. The stereo position sways slightly from move to move so no two turns sound identical. Impacts and booms are noise plus a physical process, not pitched synth tones.

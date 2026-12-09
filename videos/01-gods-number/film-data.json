@@ -1,0 +1,15 @@
+{
+  "superflip": "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2",
+  "moves": 20,
+  "SCRAMBLE_STEP": 0.25,
+  "SOLVE_STEP": 0.5,
+  "T": {
+    "scramble": 6.5,
+    "galaxy": 13,
+    "rings": 38,
+    "dive": 54,
+    "solve": 58.5,
+    "done": 68.5,
+    "total": 77
+  }
+}
