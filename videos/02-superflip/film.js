@@ -18,7 +18,7 @@ const mix = THREE.MathUtils.lerp;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.03;
+renderer.toneMappingExposure = tall ? 1.06 : 1.03;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -30,9 +30,9 @@ scene.environment = pmrem.fromScene(studio, 0.04).texture;
 scene.environmentIntensity = 0.62;
 studio.dispose();
 pmrem.dispose();
-const camera = new THREE.PerspectiveCamera(tall ? 42 : 30, W / H, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(tall ? 42 : 30, W / H, 0.1, tall ? 500 : 120);
 
-const key = new THREE.SpotLight(0xffe7cb, 210, 65, 0.52, 0.8, 1.6);
+const key = new THREE.SpotLight(0xffe7cb, tall ? 220 : 210, 65, 0.52, 0.8, 1.6);
 key.position.set(-2, 9, 7);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -42,7 +42,9 @@ rim.position.set(2, 5, -6);
 const fill = new THREE.DirectionalLight(0xffeece, 0.68);
 fill.position.set(5, 1, 5);
 scene.add(key, key.target, rim, fill);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(180, 180),
+// 竖版在更远机位用薄雾；地面延伸至完全入雾处，远端自然融入暗场。
+const floorSize = tall ? 600 : 180;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize),
   new THREE.MeshStandardMaterial({ color: 0x25323b, roughness: 0.33, metalness: 0.55 }));
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
@@ -78,6 +80,7 @@ stickerRim.getPoint = (t, target = v3()) => {
   return target.set(p.x * 1.028, p.y * 1.028, 0.03);
 };
 const edgeRim = new THREE.TubeGeometry(stickerRim, 120, 0.007, 8, true);
+const closeRim = tall ? new THREE.TubeGeometry(stickerRim, 120, 0.013, 8, true) : edgeRim;
 const groupRim = new THREE.TubeGeometry(stickerRim, 120, 0.017, 8, true);
 const gold = new THREE.MeshBasicMaterial({ color: 0xffca64, toneMapped: false });
 const brightTiles = Object.fromEntries(Object.entries(tiles).map(([face, material]) => {
@@ -220,7 +223,7 @@ function turnGuide(move, progress) {
 // 两遍演示锁机位，每个面的记号整手固定在该层扫过的轮廓外，竖版另排。
 const badgeAnchors = tall
   ? { U: [155, 1002], D: [170, 1222], F: [545, 697], B: [775, 667], L: [235, 712], R: [595, 687] }
-  : { U: [1795, 540], D: [1620, 1015], F: [1330, 130], B: [1870, 530], L: [820, 710], R: [1435, 115] };
+  : { U: [1795, 540], D: [1620, 1015], F: [1330, 130], B: [1665, 105], L: [820, 710], R: [1435, 115] };
 function drawLabels(t, action) {
   const notation = t >= T.notation && t < T.challenge;
   faceMarks.style.display = notation ? "" : "none";
@@ -252,6 +255,7 @@ function renderAt(t) {
   const group = t >= cue.counts && t < T.reveal ? Math.floor(3 * (t - cue.counts) / (T.reveal - cue.counts)) : -1;
   const locateEdge = (t >= T.reveal && t < T.notation) ||
     (t >= T.restored && t < T.winter) || t >= cue.firstProof;
+  const detailRim = (t >= T.shorter && t < T.winter) || t >= cue.firstProof ? closeRim : edgeRim;
   for (const [face, material] of Object.entries(tiles)) {
     material.color.setHex(colors[face]).multiplyScalar(group >= 0 ? 0.38 : locateEdge ? 0.68 : 1);
   }
@@ -264,10 +268,11 @@ function renderAt(t) {
     for (const { tile, face, outline } of c.stickers) {
       tile.material = selected || edge ? brightTiles[face] : tiles[face];
       outline.visible = selected || edge;
-      outline.geometry = selected ? groupRim : edgeRim;
+      outline.geometry = selected ? groupRim : detailRim;
     }
   }
-  scene.fog.density = mix(0.039, 0.014, expand);
+  // 竖版机距较远，减薄雾层以匹配横版贴纸的亮度与色彩。
+  scene.fog.density = tall ? mix(0.025, 0.011, expand) : mix(0.039, 0.014, expand);
   key.shadow.intensity = 1 - expand;
   floor.position.y = -1.58 - 1.10 * expand;
   placeCamera(t, expand);

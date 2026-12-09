@@ -65,6 +65,7 @@ export function updateCopy(t, index, example, group) {
   algorithm.hidden = !showFormula;
   inventory.hidden = group < 0;
   copy.className = showFormula ? "play" : t >= cue.minimum && t < T.question ? "proof" : "";
+  copy.classList.toggle("shorter", en && t >= T.shorter && t < T.winter);
   if (showFormula) return score(t, index);
   if (group >= 0) {
     rows.forEach((row, i) => row.className = i === group ? "current" : "");
@@ -89,7 +90,7 @@ export function updateCopy(t, index, example, group) {
   if (t < T.shorter) return title(diagram + "  /  " + edge, t < cue.compareFlipped || t >= cue.compareRestored
     ? tr("两遍之后", "After two passes") : tr("一遍之后", "After one pass"),
     tr("每条棱再翻一次，魔方就还原了。", "Each edge flips again, and the cube is solved."));
-  if (t < T.winter) return title(edge, shorter, tr("同一串转法，20 步就能还原。", "The same sequence solves it in twenty moves."));
+  if (t < T.winter) return title(edge, shorter, tr("同一串转法，20 步就能还原。", "The same 20 moves solve it."));
   if (t < T.reid) return title("1992  /  Dik T. Winter", t < cue.sufficient ? "" : tr("20 步够用", "Twenty suffice"),
     tr("Winter 给出了另一套 20 步解法。", "Winter published another twenty-move solution."));
   if (t < cue.minimum) return title(tr("1995 年 1 月  /  Michael Reid", "January 1995  /  Michael Reid"),
